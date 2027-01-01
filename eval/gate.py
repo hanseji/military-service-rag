@@ -5,7 +5,7 @@
 import sys
 
 from eval.metrics import LOWER_IS_BETTER
-from eval.runs import differing_conditions, load_summary
+from eval.runs import load_summary, why_not_comparable
 
 # Judge가 매기는 점수는 같은 답에도 흔들릴 수 있어 폭을 넓게 둔다. 0.07은 dev에서 7문항, edge에서 1문항이다.
 TOLERANCES = {
@@ -23,8 +23,8 @@ TOLERANCES = {
 
 def main(base_name: str, new_name: str) -> int:
     summaries = [load_summary(base_name), load_summary(new_name)]
-    if different := differing_conditions(summaries):
-        print(f"채점 조건이 달라 비교할 수 없습니다 ({', '.join(different)})")
+    if reasons := why_not_comparable(summaries):
+        print(f"비교할 수 없습니다: {', '.join(reasons)}")
         return 1
     base, new = (s["metrics"] for s in summaries)
     failed = []

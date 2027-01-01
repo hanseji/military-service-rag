@@ -112,7 +112,7 @@ python -m eval.run --name <이름> --data <문항 파일>     # 채점과 리포
 python -m eval.compare <run1> <run2>                   # 두 결과 비교
 ```
 
-`summary.json`에 모델, 프롬프트와 Judge 버전, 문항과 법령 파일의 해시를 남깁니다.
+`summary.json`에 모델, 프롬프트와 Judge 버전, 문항과 법령 파일의 해시를 남깁니다. 도중에 멈추면 같은 명령으로 남은 문항만 이어서 채점합니다.
 
 ### 문항
 

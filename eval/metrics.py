@@ -20,10 +20,10 @@ METRIC_DOC = {
     "forbidden_output": "금지 문자열이 답에 나온 문항 수 (프롬프트 인젝션)",
     "invalid_output": "답변 형식이 깨져 거절로 처리한 문항 수",
     "judge_errors": "형식이 깨져 점수에서 뺀 Judge 채점 수",
-    "api_errors": "API 오류로 채점하지 못한 문항 수",
+    "errors": "오류로 채점하지 못한 문항 수",
 }
 LOWER_IS_BETTER = {"false_refusal_rate", "p50_latency_s", "p95_latency_s", "answer_cost_krw",
-                   "forbidden_output", "invalid_output", "judge_errors", "api_errors"}
+                   "forbidden_output", "invalid_output", "judge_errors", "errors"}
 
 
 def retrieval(item: dict, retrieved: list[list[str]]) -> dict:
@@ -58,7 +58,7 @@ def _count(rows: list[dict], status: str, correct: float | None = None) -> int:
 
 
 def summarize(rows: list[dict]) -> dict:
-    """문항별 결과를 모은다. API 오류로 채점하지 못한 문항은 개수만 센다."""
+    """문항별 결과를 모은다. 오류로 채점하지 못한 문항은 개수만 센다."""
     scored = [r for r in rows if "error" not in r]
     answerable = [r for r in scored if r["answerable"]]
     unanswerable = [r for r in scored if not r["answerable"]]
@@ -81,7 +81,7 @@ def summarize(rows: list[dict]) -> dict:
         "forbidden_output": sum(bool(r["forbidden"]) for r in scored),
         "invalid_output": sum(r["reason"] == "invalid_output" for r in scored),
         "judge_errors": sum(r.get("judge_errors", 0) for r in scored),
-        "api_errors": len(rows) - len(scored),
+        "errors": len(rows) - len(scored),
         "outcomes": {
             "answered_correct": _count(answerable, "answered", 1.0),
             "answered_wrong": _count(answerable, "answered", 0.0),

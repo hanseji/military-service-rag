@@ -355,7 +355,7 @@ def test_eval_records_api_error_instead_of_switching_search(service, monkeypatch
     monkeypatch.setattr(index, "embed", outage)
     row = try_evaluate(service, FACT)
     summary = metrics.summarize([row])
-    assert "APIConnectionError" in row["error"] and summary["api_errors"] == 1 and summary["n"] == 0
+    assert "APIConnectionError" in row["error"] and summary["errors"] == 1 and summary["n"] == 0
 
 
 def test_broken_judge_output_is_not_counted_as_wrong(service, monkeypatch):
@@ -405,40 +405,72 @@ def test_retrieval_evaluation(service):
 
 
 # ---- 평가 결과 저장과 비교 ----
-def test_eval_run_writes_report_and_keeps_old_results(service, monkeypatch, tmp_path):
-    def fake_judge(messages, schema, judge):
-        if "claims" in schema["properties"]:
-            reply = {"claims": [{"claim": "2년 10개월", "supported": True}]}
-        else:
-            reply = {"facts": [{"number": 1, "evidence": "", "covered": False}],
-                     "contradiction_detail": "", "contradiction": False}
-        return json.dumps(reply), {}
-    monkeypatch.setattr(rag, "chat", fake_chat(ANSWERED))
+def fake_judge(messages, schema, judge):
+    """필수 사실이 빠졌다고 채점한다."""
+    if "claims" in schema["properties"]:
+        return json.dumps({"claims": [{"claim": "2년 10개월", "supported": True}]}), {}
+    return json.dumps({"facts": [{"number": 1, "evidence": "", "covered": False}],
+                       "contradiction_detail": "", "contradiction": False}), {}
+
+
+@pytest.fixture
+def eval_run(index_dir, monkeypatch, tmp_path):
+    """앞의 세 문항만 채점하는 eval.run."""
     monkeypatch.setattr(judge, "chat", fake_judge)
     for module in (run, runs, human):
         monkeypatch.setattr(module, "RUNS", tmp_path)
-    monkeypatch.setattr("sys.argv", ["run", "--name", "t", "--limit", "3", "--strategy", "article"])
-    run.main()
-    assert set(runs.load_summary("t")["metrics"]) == {*metrics.METRIC_DOC, "n", "outcomes", "by_type"}
-    first = read_jsonl(runs.DEV)[0]
-    text = (tmp_path / "t" / "report.md").read_text(encoding="utf-8")
-    assert "3개 채점" in text and f"**{first['id']}**" in text
-    assert len(human.judged_rows("t")) == 3
-    with pytest.raises(SystemExit):   # 같은 이름으로 다시 돌리면 덮어쓰지 않고 멈춘다
+
+    def start(*options):
+        monkeypatch.setattr("sys.argv", ["run", "--name", "t", "--limit", "3", "--strategy", "article",
+                                         "--min-score", "0", "--workers", "1", *options])
         run.main()
+    return start
+
+
+def test_eval_run_writes_report(eval_run, monkeypatch, tmp_path):
+    monkeypatch.setattr(rag, "chat", fake_chat(ANSWERED))
+    eval_run()
+    assert set(runs.load_summary("t")["metrics"]) == {*metrics.METRIC_DOC, "n", "outcomes", "by_type"}
+    text = (tmp_path / "t" / "report.md").read_text(encoding="utf-8")
+    assert "3개 채점" in text and f"**{read_jsonl(runs.DEV)[0]['id']}**" in text
+    assert len(human.judged_rows("t")) == 3
+    with pytest.raises(SystemExit):   # 끝난 run은 덮어쓰지 않는다
+        eval_run()
+
+
+def test_stopped_eval_run_continues_with_remaining_items(eval_run, monkeypatch):
+    calls = []
+
+    def unstable(*args, **kwargs):
+        calls.append(1)
+        if len(calls) == 2:
+            raise TypeError("깨진 응답")
+        if len(calls) == 3:
+            raise KeyboardInterrupt
+        return fake_chat(ANSWERED)()
+    monkeypatch.setattr(rag, "chat", unstable)
+    with pytest.raises(KeyboardInterrupt):
+        eval_run()
+    assert runs.why_not_comparable([runs.load_summary("t")])
+    with pytest.raises(SystemExit):   # 조건을 바꿔서 이어 갈 수는 없다
+        eval_run("--top-k", "1")
+    eval_run()
+    assert len(calls) == 5            # 첫 문항은 다시 부르지 않는다
+    summary = runs.load_summary("t")
+    assert summary["metrics"]["n"] == 3 and not runs.why_not_comparable([summary])
 
 
 def test_gate_tolerates_judge_noise_but_blocks_regression(monkeypatch):
-    def summary(correctness, n=100, judge_model="terra"):
-        conditions = dict.fromkeys(
-            ("data_sha256", "corpus_sha256", "judge_version", "judge_reasoning_effort"), "same")
-        return {"run": {**conditions, "judge_model": judge_model},
-                "metrics": {**dict.fromkeys(gate.TOLERANCES, 1.0), "n": n, "answer_correctness": correctness}}
-    summaries = {"base": summary(0.90), "noise": summary(0.84), "worse": summary(0.82),
-                 "partial": summary(0.90, n=3), "other_judge": summary(0.90, judge_model="luna")}
+    def summary(correctness, n=100, errors=0, judge_model="terra"):
+        conditions = dict.fromkeys(("data_sha256", "corpus_sha256", "judge_version",
+                                    "judge_reasoning_effort", "judge_repeats"), "same")
+        scores = {**dict.fromkeys(gate.TOLERANCES, 1.0), "n": n, "errors": errors, "answer_correctness": correctness}
+        return {"run": {**conditions, "judge_model": judge_model}, "metrics": scores}
+    summaries = {"base": summary(0.90), "noise": summary(0.84), "worse": summary(0.82), "partial": summary(0.90, n=3),
+                 "errors": summary(0.90, errors=1), "other_judge": summary(0.90, judge_model="luna")}
     monkeypatch.setattr(gate, "load_summary", summaries.get)
     results = {name: gate.main("base", name) for name in summaries}
-    assert results == {"base": 0, "noise": 0, "worse": 1, "partial": 1, "other_judge": 1}
+    assert results == {"base": 0, "noise": 0, "worse": 1, "partial": 1, "errors": 1, "other_judge": 1}
 
 
 def test_compare_marks_direction():

@@ -11,10 +11,19 @@ def load_summary(name: str) -> dict:
     return json.loads((RUNS / name / "summary.json").read_text(encoding="utf-8"))
 
 
-def differing_conditions(summaries: list[dict]) -> list[str]:
-    """서로 다른 채점 조건. 하나라도 있으면 점수를 직접 비교할 수 없다."""
-    keys = ("data_sha256", "corpus_sha256", "judge_model", "judge_version", "judge_reasoning_effort")
-    different = [k for k in keys if len({s["run"][k] for s in summaries}) > 1]
-    if len({s["metrics"]["n"] for s in summaries}) > 1:   # 일부만 돌렸거나 API 오류로 빠진 문항이 있다
-        different.append("채점한 문항 수")
-    return different
+def save_summary(name: str, summary: dict):
+    text = json.dumps(summary, ensure_ascii=False, indent=2)
+    (RUNS / name / "summary.json").write_text(text, encoding="utf-8")
+
+
+def why_not_comparable(summaries: list[dict]) -> list[str]:
+    """점수를 직접 비교할 수 없는 이유. 비교할 수 있으면 빈 목록."""
+    if not all("metrics" in s for s in summaries):
+        return ["끝나지 않은 run이 있음"]
+    keys = ("data_sha256", "corpus_sha256", "judge_model", "judge_version", "judge_reasoning_effort", "judge_repeats")
+    reasons = [f"{k}가 다름" for k in keys if len({s["run"][k] for s in summaries}) > 1]
+    if len({s["metrics"]["n"] for s in summaries}) > 1:
+        reasons.append("채점한 문항 수가 다름")
+    if any(s["metrics"]["errors"] for s in summaries):
+        reasons.append("오류로 빠진 문항이 있음")
+    return reasons

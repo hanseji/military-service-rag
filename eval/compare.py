@@ -5,7 +5,7 @@
 import sys
 
 from eval.metrics import LOWER_IS_BETTER, METRIC_DOC
-from eval.runs import differing_conditions, load_summary
+from eval.runs import load_summary, why_not_comparable
 
 
 def change(metric: str, first: float | None, last: float | None) -> str:
@@ -20,8 +20,8 @@ def change(metric: str, first: float | None, last: float | None) -> str:
 
 def main(names: list[str]):
     summaries = [load_summary(name) for name in names]
-    if different := differing_conditions(summaries):
-        print(f"주의: 채점 조건이 달라 직접 비교할 수 없습니다 ({', '.join(different)})\n")
+    if reasons := why_not_comparable(summaries):
+        sys.exit(f"비교할 수 없습니다: {', '.join(reasons)}")
     print("| 지표 | " + " | ".join(names) + " | 처음과 마지막 비교 |")
     print("|---" * (len(names) + 2) + "|")
     for metric in METRIC_DOC:
