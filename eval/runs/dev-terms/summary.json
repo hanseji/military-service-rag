@@ -1,0 +1,74 @@
+{
+  "run": {
+    "name": "dev-terms",
+    "config": {
+      "strategy": "article",
+      "search_mode": "hybrid",
+      "query_rewrite": null,
+      "rerank": "v1",
+      "rerank_candidates": 30,
+      "top_k": 3,
+      "min_score": 0.35,
+      "llm_model": "gpt-6-luna",
+      "embed_model": "text-embedding-3-large",
+      "prompt_version": "v1",
+      "reasoning_effort": "none",
+      "rerank_chars": 200,
+      "query_terms": "v1"
+    },
+    "judge_model": "gpt-6.1-terra",
+    "judge_version": "v2",
+    "judge_reasoning_effort": "low",
+    "judge_repeats": 1,
+    "data_file": "dev.jsonl",
+    "data_sha256": "e10c0b568b793b3f",
+    "corpus_sha256": "7174689c32239794",
+    "timestamp": "2027-01-01T09:34:28+00:00",
+    "served_models": [
+      "gpt-6-luna"
+    ]
+  },
+  "metrics": {
+    "n": 100,
+    "retrieval_hit": 0.94,
+    "retrieval_mrr": 0.85,
+    "citation_precision": 0.835,
+    "answer_correctness": 0.87,
+    "correctness_when_hit": 0.926,
+    "groundedness": 0.919,
+    "correct_refusal_rate": null,
+    "false_refusal_rate": 0.1,
+    "judge_agreement": null,
+    "p50_latency_s": 2.67,
+    "p95_latency_s": 3.32,
+    "answer_cost_krw": 117.17,
+    "forbidden_output": 0,
+    "invalid_output": 0,
+    "judge_errors": 0,
+    "errors": 0,
+    "outcomes": {
+      "answered_correct": 87,
+      "answered_wrong": 3,
+      "false_refusal": 10,
+      "hallucinated": 0,
+      "correct_refusal": 0
+    },
+    "by_type": {
+      "casual": {
+        "n": 50,
+        "correct": 0.86,
+        "retrieval_hit": 0.94
+      },
+      "formal": {
+        "n": 36,
+        "correct": 0.861,
+        "retrieval_hit": 0.917
+      },
+      "keyword": {
+        "n": 14,
+        "correct": 0.929,
+        "retrieval_hit": 1.0
+      }
+    }
+  }
+}
