@@ -633,6 +633,8 @@ def test_rejudge_scores_only_what_changed(eval_run, monkeypatch, tmp_path):
     assert rejudge.rejudge("t")["retrieval_hit"] == 0.5 and calls == ["correctness"]
 
     monkeypatch.setattr(judge, "GROUNDEDNESS_VERSION", "new")                    # 프롬프트를 고친 지표만
+    rejudge.rejudge("t", keep_groundedness=True)
+    assert len(calls) == 1 and runs.load_summary("t")["run"]["groundedness_version"] != "new"
     rejudge.rejudge("t")
     assert calls[1:] == ["groundedness"] * 2 and runs.load_summary("t")["run"]["groundedness_version"] == "new"
 
@@ -665,17 +667,18 @@ def test_judge_test_counts_missed_wrong_answers(monkeypatch, tmp_path):
 
 
 def test_gate_tolerates_judge_noise_but_blocks_regression(monkeypatch):
-    def summary(correctness, n=100, errors=0, judge_model="terra", cost=100):
-        conditions = dict.fromkeys(("data_sha256", "corpus_sha256", "judge_reasoning_effort",
-                                    "correctness_version", "groundedness_version"), "same")
+    def summary(correctness, n=100, errors=0, judge_model="terra", cost=100, groundedness_version="same"):
+        conditions = dict.fromkeys(("data_sha256", "corpus_sha256", "judge_reasoning_effort", "correctness_version"), "same")
         scores = {**dict.fromkeys(gate.TOLERANCES, 1.0), "n": n, "errors": errors, "answer_correctness": correctness,
                   "answer_cost_krw": cost}
-        return {"run": {**conditions, "judge_model": judge_model}, "metrics": scores}
+        return {"run": {**conditions, "judge_model": judge_model, "groundedness_version": groundedness_version},
+                "metrics": scores}
     summaries = {"base": summary(0.90), "noise": summary(0.84), "worse": summary(0.83), "partial": summary(0.90, n=3),
-                 "errors": summary(0.90, errors=1), "costly": summary(0.95, cost=130), "other_judge": summary(0.90, judge_model="luna")}
+                 "errors": summary(0.90, errors=1), "costly": summary(0.95, cost=130), "other_judge": summary(0.90, judge_model="luna"),
+                 "other_prompt": summary(0.90, groundedness_version="new")}
     monkeypatch.setattr(gate, "load_summary", summaries.get)
     results = {name: gate.main("base", name) for name in summaries}
-    assert results == {"base": 0, "noise": 0, "worse": 1, "partial": 1, "errors": 1, "costly": 1, "other_judge": 1}
+    assert results == {"base": 0, "noise": 0, "worse": 1, "partial": 1, "errors": 1, "costly": 1, "other_judge": 1, "other_prompt": 1}
 
 
 def test_compare_marks_direction():

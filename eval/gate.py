@@ -5,7 +5,7 @@
 import sys
 
 from eval.metrics import LOWER_IS_BETTER
-from eval.runs import load_summary, why_not_comparable
+from eval.runs import has_same_groundedness_judge, load_summary, why_not_comparable
 
 # 같은 설정도 질문을 바꾸는 표현, 답, Judge 판정이 매번 조금씩 달라서 폭을 둔다. 0.067은 dev에서 6문항, edge에서 1문항이다.
 TOLERANCES = {
@@ -24,7 +24,10 @@ COST_LIMIT = 1.2   # 답변 비용이 기준의 몇 배를 넘으면 막는지. 
 
 def main(base_name: str, new_name: str) -> int:
     summaries = [load_summary(base_name), load_summary(new_name)]
-    if reasons := why_not_comparable(summaries):
+    reasons = why_not_comparable(summaries)
+    if not reasons and not has_same_groundedness_judge(summaries):
+        reasons = ["groundedness_version가 다름"]
+    if reasons:
         print(f"비교할 수 없습니다: {', '.join(reasons)}")
         return 1
     base, new = (s["metrics"] for s in summaries)

@@ -7,7 +7,7 @@ from math import comb
 
 from app.jsonl import read_jsonl
 from eval.metrics import LOWER_IS_BETTER, METRIC_DOC
-from eval.runs import RUNS, load_summary, why_not_comparable
+from eval.runs import RUNS, has_same_groundedness_judge, load_summary, why_not_comparable
 
 
 def change(metric: str, first: float | None, last: float | None) -> str:
@@ -42,6 +42,9 @@ def main(names: list[str]):
     print("| 지표 | " + " | ".join(names) + " | 처음과 마지막 비교 |")
     print("|---" * (len(names) + 2) + "|")
     for metric in METRIC_DOC:
+        if metric == "groundedness" and not has_same_groundedness_judge(summaries):
+            print("| groundedness |" + " - |" * len(names) + " 채점 기준이 달라 비교하지 않음 |")
+            continue
         values = [s["metrics"][metric] for s in summaries]
         print(f"| {metric} | " + " | ".join(map(str, values)) + f" | {change(metric, values[0], values[-1])} |")
     print(f"\n검색: {changed_questions(names[0], names[-1], 'hit')}")

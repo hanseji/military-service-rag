@@ -1,11 +1,12 @@
 """저장된 답을 다시 채점한다. 답을 새로 만들지 않아 비용이 적게 들고, 답이 달라져 점수가 바뀌는 일도 없다.
 
-사용법: python -m eval.rejudge <run> ...
+사용법: python -m eval.rejudge <run> ... [--keep-groundedness]
 
 문항의 정답이나 Judge 프롬프트를 고친 뒤에 쓴다. 바뀐 것만 다시 채점한다.
 - 정답(must_include, gold_articles)을 고친 문항: 검색 지표와 정답 여부
-- 버전을 올린 프롬프트: 그 프롬프트로 채점하는 모든 답
+- 버전을 올린 프롬프트: 그 프롬프트로 채점하는 모든 답. 근거 채점은 비용이 커서 --keep-groundedness로 뺄 수 있다.
 """
+import argparse
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
@@ -20,8 +21,10 @@ from eval.runs import EVAL_DIR, RUNS, load_summary
 WORKERS = 8
 
 
-def rejudge(name: str) -> dict:
+def rejudge(name: str, keep_groundedness: bool = False) -> dict:
     info, conditions = load_summary(name)["run"], judge.describe()
+    if keep_groundedness:
+        conditions["groundedness_version"] = info["groundedness_version"]
     data = EVAL_DIR / info["data_file"]
     if info["corpus_sha256"] != sha256(config.ARTICLES):
         sys.exit(f"{name}: 법령이 바뀌어 답부터 새로 만들어야 합니다.")
@@ -62,7 +65,11 @@ def rejudge(name: str) -> dict:
 
 
 if __name__ == "__main__":
-    for run_name in sys.argv[1:]:
-        before, after = load_summary(run_name)["metrics"], rejudge(run_name)
+    parser = argparse.ArgumentParser()
+    parser.add_argument("runs", nargs="+")
+    parser.add_argument("--keep-groundedness", action="store_true", help="groundedness는 예전 채점을 그대로 둔다")
+    args = parser.parse_args()
+    for run_name in args.runs:
+        before, after = load_summary(run_name)["metrics"], rejudge(run_name, args.keep_groundedness)
         changed = [f"{k} {before[k]} -> {after[k]}" for k in metrics.METRIC_DOC if before[k] != after[k]]
         print(f"{run_name}: {', '.join(changed) or '점수가 같음'}")
