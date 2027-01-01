@@ -517,6 +517,15 @@ def test_compare_marks_direction():
     assert compare.change("p95_latency_s", 2.0, 3.0) == "+1.0 (악화)"
 
 
+def test_compare_counts_changed_questions(tmp_path, monkeypatch):
+    monkeypatch.setattr(compare, "RUNS", tmp_path)
+    for name, scores in (("a", [0, 0, 0, 1, 1, None]), ("b", [1, 1, 1, 0, 1, 1])):
+        write_jsonl(tmp_path / name / "results.jsonl", [{"id": n, "correct": s} for n, s in enumerate(scores)])
+    assert compare.changed_questions("a", "b", "correct") == "새로 맞힌 문항 3, 새로 틀린 문항 1, 우연일 확률 0.62"
+    assert compare.chance(0, 0) == 1.0
+    assert round(compare.chance(10, 1), 3) == 0.012
+
+
 def test_human_grading(tmp_path, monkeypatch):
     monkeypatch.setattr(human, "RUNS", tmp_path)
     monkeypatch.setattr(human, "HUMAN", tmp_path)

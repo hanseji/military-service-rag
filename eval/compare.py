@@ -3,9 +3,11 @@
 사용법: python -m eval.compare <run1> <run2> ...
 """
 import sys
+from math import comb
 
+from app.jsonl import read_jsonl
 from eval.metrics import LOWER_IS_BETTER, METRIC_DOC
-from eval.runs import load_summary, why_not_comparable
+from eval.runs import RUNS, load_summary, why_not_comparable
 
 
 def change(metric: str, first: float | None, last: float | None) -> str:
@@ -18,6 +20,21 @@ def change(metric: str, first: float | None, last: float | None) -> str:
     return f"{diff:+} ({'개선' if improved else '악화'})"
 
 
+def chance(gained: int, lost: int) -> float:
+    """두 설정의 실력이 같을 때 이만큼 한쪽으로 쏠릴 확률 (부호 검정). 작을수록 우연이 아니다."""
+    n = gained + lost
+    return min(1.0, 2 * sum(comb(n, k) for k in range(min(gained, lost) + 1)) / 2 ** n)
+
+
+def changed_questions(first: str, last: str, field: str) -> str:
+    before, after = ({row["id"]: row.get(field) for row in read_jsonl(RUNS / name / "results.jsonl")}
+                     for name in (first, last))
+    pairs = [(before[i], after[i]) for i in before if before[i] is not None and after[i] is not None]
+    gained = sum(a > b for b, a in pairs)
+    lost = sum(a < b for b, a in pairs)
+    return f"새로 맞힌 문항 {gained}, 새로 틀린 문항 {lost}, 우연일 확률 {chance(gained, lost):.2f}"
+
+
 def main(names: list[str]):
     summaries = [load_summary(name) for name in names]
     if reasons := why_not_comparable(summaries):
@@ -27,6 +44,8 @@ def main(names: list[str]):
     for metric in METRIC_DOC:
         values = [s["metrics"][metric] for s in summaries]
         print(f"| {metric} | " + " | ".join(map(str, values)) + f" | {change(metric, values[0], values[-1])} |")
+    print(f"\n검색: {changed_questions(names[0], names[-1], 'hit')}")
+    print(f"답변: {changed_questions(names[0], names[-1], 'correct')}")
 
 
 if __name__ == "__main__":
