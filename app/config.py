@@ -33,6 +33,7 @@ FALLBACK_MODEL = _env("FALLBACK_MODEL")
 
 LLM_TIMEOUT = float(_env("LLM_TIMEOUT", "30"))      # 초. 사용자가 기다리는 호출에 쓴다. SDK 기본값은 10분이다.
 CHUNK_STRATEGY = _env("CHUNK_STRATEGY", "article")  # article | fixed
+SEARCH_MODE = _env("SEARCH_MODE", "dense")          # dense | hybrid
 TOP_K = int(_env("TOP_K", "5"))
 MIN_SCORE = float(_env("MIN_SCORE", "0.0"))         # 검색 점수가 모두 이보다 낮으면 LLM을 부르지 않고 거절한다
 # none | low | medium | high | xhigh. API 기본값은 medium이고 추론 토큰도 과금된다.

@@ -125,7 +125,7 @@ def main():
     parser.add_argument("--name", required=True)
     parser.add_argument("--data", type=Path, default=DEV)
     parser.add_argument("--strategy", default=config.CHUNK_STRATEGY, choices=list(STRATEGIES))
-    parser.add_argument("--search", default="dense", choices=["dense", "hybrid"])
+    parser.add_argument("--search", default=config.SEARCH_MODE, choices=["dense", "hybrid"])
     parser.add_argument("--top-k", type=int, default=config.TOP_K)
     parser.add_argument("--min-score", type=float, default=config.MIN_SCORE)
     parser.add_argument("--judge-repeats", type=int, default=1)

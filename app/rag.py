@@ -77,7 +77,7 @@ def _split_citations(text: str, evidence_count: int) -> tuple[str, set[int]]:
 
 
 class RAG:
-    def __init__(self, strategy: str = config.CHUNK_STRATEGY, search_mode: str = "dense",
+    def __init__(self, strategy: str = config.CHUNK_STRATEGY, search_mode: str = config.SEARCH_MODE,
                  min_score: float = config.MIN_SCORE):
         self.index = Index(strategy)
         self.search_mode = search_mode

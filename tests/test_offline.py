@@ -263,7 +263,7 @@ def test_stream_uses_fallback_model_and_reads_usage_chunk(monkeypatch):
 
 def test_all_models_down_returns_articles_only(service, monkeypatch):
     monkeypatch.setattr(rag, "achat", async_outage)
-    out = asyncio.run(service.aanswer(QUESTION))
+    out = asyncio.run(service.aanswer(QUESTION, top_k=5))
     assert out["reason"] == "generation_failed" and out["fallbacks"] == ["retrieval_only"]
     assert len(out["citations"]) == rag.REFERENCES_ON_FAILURE
 
