@@ -447,12 +447,13 @@ def test_compare_marks_direction():
 def test_human_grading(tmp_path, monkeypatch):
     monkeypatch.setattr(human, "RUNS", tmp_path)
     monkeypatch.setattr(human, "HUMAN", tmp_path)
-    row = {"question": "q", "must_include": ["f"], "answer": "a", "cited": ["병역법"], "judge_votes": [{}]}
+    row = {"question": "q", "must_include": ["f"], "answer": "- 2년 10개월", "cited": ["병역법"], "judge_votes": [{}]}
     write_jsonl(tmp_path / "r" / "results.jsonl", [
         {**row, "id": "a", "correct": 1.0}, {**row, "id": "b", "correct": 0.0},
         {"id": "refused", "correct": 0.0}, {"id": "failed", "error": "timeout"}])
     human.export("r")
     sheet = tmp_path / "r.csv"
+    assert ",'- 2년 10개월," in sheet.read_text(encoding="utf-8-sig")   # 엑셀이 수식으로 읽지 않는다
     sheet.write_text(sheet.read_text(encoding="utf-8-sig").replace(",,", ",1,"), encoding="utf-8-sig")
     with pytest.raises(SystemExit):   # 채점한 파일을 덮어쓰지 않는다
         human.export("r")

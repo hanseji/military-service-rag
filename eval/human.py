@@ -20,6 +20,11 @@ def judged_rows(name: str) -> list[dict]:
             if "judge_votes" in row and row["correct"] is not None]
 
 
+def as_text(value: str) -> str:
+    """엑셀은 =, +, -, @로 시작하는 칸을 수식으로 읽는다. 목록으로 쓴 답이 깨지지 않게 작은따옴표를 붙인다."""
+    return "'" + value if value.startswith(("=", "+", "-", "@")) else value
+
+
 def export(name: str):
     path = HUMAN / f"{name}.csv"
     if path.exists():
@@ -29,8 +34,8 @@ def export(name: str):
         writer = csv.writer(f)
         writer.writerow(["id", "question", "must_include", "answer", "cited", "human_pass", "memo"])
         for row in judged_rows(name):
-            writer.writerow([row["id"], row["question"], " / ".join(row["must_include"]),
-                             row["answer"], " / ".join(row["cited"]), "", ""])
+            texts = (row["question"], " / ".join(row["must_include"]), row["answer"], " / ".join(row["cited"]))
+            writer.writerow([row["id"], *map(as_text, texts), "", ""])
     print(f"-> {path}")
 
 
