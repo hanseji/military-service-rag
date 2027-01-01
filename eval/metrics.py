@@ -57,6 +57,13 @@ def _count(rows: list[dict], status: str, correct: float | None = None) -> int:
     return sum(r["status"] == status and (correct is None or r["correct"] == correct) for r in rows)
 
 
+def _judge_errors(row: dict) -> int:
+    """답한 문항의 채점 중 Judge의 출력 형식이 깨져 점수를 내지 못한 수."""
+    if "judge_votes" not in row:
+        return 0
+    return row["judge_votes"].count(None) + (row["unsupported_claims"] is None)
+
+
 def summarize(rows: list[dict]) -> dict:
     """문항별 결과를 모은다. 오류로 채점하지 못한 문항은 개수만 센다."""
     scored = [r for r in rows if "error" not in r]
@@ -80,7 +87,7 @@ def summarize(rows: list[dict]) -> dict:
         "answer_cost_krw": total_cost(scored),
         "forbidden_output": sum(bool(r["forbidden"]) for r in scored),
         "invalid_output": sum(r["reason"] == "invalid_output" for r in scored),
-        "judge_errors": sum(r.get("judge_errors", 0) for r in scored),
+        "judge_errors": sum(map(_judge_errors, scored)),
         "errors": len(rows) - len(scored),
         "outcomes": {
             "answered_correct": _count(answerable, "answered", 1.0),

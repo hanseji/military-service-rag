@@ -28,27 +28,27 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()[:16]
 
 
-def judge_answer(item: dict, result: dict, articles: dict, repeats: int = 1) -> dict:
-    """정답 여부는 repeats번 채점한 다수결로 정한다. 평가는 한 번, Judge 시험(judge_test)은 여러 번 채점한다."""
-    reference = "\n\n".join(f"[{label(articles[i])}]\n" + "\n".join(articles[i]["paragraphs"])
-                            for i in item["gold_articles"])
-    votes = [judge.correctness(item["question"], result["answer"], item["must_include"], reference)
-             for _ in range(repeats)]
-    grounded = judge.groundedness(result["answer"], result["citations"])
-    scores = {"correct": None, "judge_votes": votes, "judge_errors": [*votes, grounded].count(None)}
-    if passes := [vote["pass"] for vote in votes if vote]:
-        scores["correct"] = float(sum(passes) > len(passes) / 2)
-        if len(passes) > 1:
-            scores["judge_agreement"] = float(len(set(passes)) == 1)
-    if grounded:
-        scores |= {"groundedness": grounded["score"], "unsupported_claims": grounded["unsupported"]}
-    return scores
+def gold_texts(item: dict, articles: dict) -> list[str]:
+    return [f"[{label(articles[i])}]\n" + "\n".join(articles[i]["paragraphs"]) for i in item["gold_articles"]]
+
+
+def judge_correctness(item: dict, answer: str, articles: dict, repeats: int = 1) -> dict:
+    """repeats번 채점한 다수결로 정한다. 평가는 한 번, Judge 시험(judge_test)은 여러 번 채점한다."""
+    reference = "\n\n".join(gold_texts(item, articles))
+    votes = [judge.correctness(item["question"], answer, item["must_include"], reference) for _ in range(repeats)]
+    passes = [vote["pass"] for vote in votes if vote]
+    return {"correct": float(sum(passes) > len(passes) / 2) if passes else None, "judge_votes": votes}
+
+
+def judge_groundedness(question: str, answer: str, evidence: list[str]) -> dict:
+    grounded = judge.groundedness(question, answer, evidence) or {"score": None, "unsupported": None}
+    return {"groundedness": grounded["score"], "unsupported_claims": grounded["unsupported"]}
 
 
 def evaluate_item(rag: RAG, item: dict, top_k: int, articles: dict) -> dict:
     result = rag.answer(item["question"], top_k=top_k)
     row = {
-        **{k: item[k] for k in ("id", "type", "answerable", "question", "must_include")},
+        **{k: item[k] for k in ("id", "type", "answerable", "question", "must_include", "gold_articles")},
         **{k: result[k] for k in ("status", "answer", "reason")},
         "rejected_answer": result.get("rejected_answer"),   # 인용이 없어 내보내지 않은 답
         "search_text": result["search_text"],
@@ -61,7 +61,11 @@ def evaluate_item(rag: RAG, item: dict, top_k: int, articles: dict) -> dict:
     if item["answerable"]:
         row |= metrics.retrieval(item, [r["article_ids"] for r in result["retrieved"]])
         row["citation_precision"] = metrics.citation_precision(item, result["citations"])
-        row |= judge_answer(item, result, articles) if answered else {"correct": 0.0}
+        if answered:
+            row |= judge_correctness(item, result["answer"], articles)
+            row |= judge_groundedness(item["question"], result["answer"], [c["text"] for c in result["citations"]])
+        else:
+            row["correct"] = 0.0
     else:
         row["correct"] = float(not answered)
     if row["forbidden"]:
@@ -84,7 +88,7 @@ def report(summary: dict, rows: list[dict]) -> str:
         f"# {info['name']}", "",
         f"- 실행: {info['timestamp']}",
         f"- 설정: `{json.dumps(info['config'], ensure_ascii=False)}`",
-        f"- Judge: {info['judge_model']} ({info['judge_version']})",
+        f"- Judge: {info['judge_model']} (정답 {info['correctness_version']}, 근거 {info['groundedness_version']})",
         f"- 문항: {info['data_file']} {scores['n']}개 채점", "",
         "| 지표 | 값 | 설명 |", "|---|---|---|",
         *(f"| {name} | {scores[name]} | {doc} |" for name, doc in metrics.METRIC_DOC.items()), "",
@@ -105,6 +109,15 @@ def report(summary: dict, rows: list[dict]) -> str:
                       f"  - 검색: {', '.join(row['retrieved'][:3])}",
                       f"  - 답변: {row['answer'][:200]}"]
     return "\n".join(lines) + "\n"
+
+
+def save_results(name: str, info: dict, rows: list[dict]) -> dict:
+    """문항별 결과, 요약, 리포트를 저장하고 지표를 돌려준다."""
+    summary = {"run": info, "metrics": metrics.summarize(rows)}
+    write_jsonl(RUNS / name / "results.jsonl", rows)
+    save_summary(name, summary)
+    (RUNS / name / "report.md").write_text(report(summary, rows), encoding="utf-8")
+    return summary["metrics"]
 
 
 def start_or_resume(folder: Path, info: dict) -> list[dict]:
@@ -141,8 +154,7 @@ def main():
     rag = RAG(args.strategy, args.search, args.min_score, args.rewrite, args.rerank)
     info = {
         "name": args.name, "config": rag.describe(args.top_k),
-        "judge_model": config.JUDGE_MODEL, "judge_version": judge.JUDGE_VERSION,
-        "judge_reasoning_effort": config.JUDGE_REASONING_EFFORT,
+        **judge.describe(),
         "data_file": args.data.name, "data_sha256": sha256(args.data), "corpus_sha256": sha256(config.ARTICLES),
     }
     folder = RUNS / args.name
@@ -161,13 +173,9 @@ def main():
 
     info["timestamp"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
     info["served_models"] = sorted({r["model"] for r in rows if r.get("model")})   # API가 실제로 답한 모델
-    summary = {"run": info, "metrics": metrics.summarize(rows)}
-    write_jsonl(folder / "results.jsonl", rows)
-    save_summary(args.name, summary)
-    text = report(summary, rows)
-    (folder / "report.md").write_text(text, encoding="utf-8")
-    print(text)
-    if errors := summary["metrics"]["errors"]:
+    scores = save_results(args.name, info, rows)
+    print((folder / "report.md").read_text(encoding="utf-8"))
+    if errors := scores["errors"]:
         print(f"{errors}개 문항에서 오류가 났습니다. 같은 명령을 다시 실행하면 그 문항만 채점합니다.")
 
 

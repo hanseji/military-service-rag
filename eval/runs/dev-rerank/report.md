@@ -2,7 +2,7 @@
 
 - 실행: 2027-01-01T09:10:57+00:00
 - 설정: `{"strategy": "article", "search_mode": "hybrid", "query_rewrite": "v1", "top_k": 5, "min_score": 0.35, "llm_model": "gpt-6-luna", "embed_model": "text-embedding-3-large", "prompt_version": "v1", "reasoning_effort": "none", "rerank": "v1", "rerank_candidates": 20}`
-- Judge: gpt-6.1-terra (v2), 1회 채점
+- Judge: gpt-6.1-terra (정답 v2, 근거 v2)
 - 문항: dev.jsonl 100개 채점
 
 | 지표 | 값 | 설명 |
@@ -15,7 +15,6 @@
 | groundedness | 0.941 | 답의 주장 중 인용한 근거로 뒷받침되는 비율 (Judge) |
 | correct_refusal_rate | None | 답이 없는 질문을 거절한 비율 |
 | false_refusal_rate | 0.02 | 답이 있는 질문을 거절한 비율 |
-| judge_agreement | None | 같은 답을 여러 번 채점했을 때 판정이 모두 같은 비율 |
 | p50_latency_s | 4.16 | 답변 생성 시간의 중앙값 (초) |
 | p95_latency_s | 5.34 | 답변 생성 시간의 95 백분위 (초) |
 | answer_cost_krw | 212.51 | 답변 생성 비용 (원). Judge 비용은 뺀다 |

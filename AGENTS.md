@@ -17,7 +17,8 @@ python -m app.ingest                       # 색인 만들기
 uvicorn app.main:app                       # API 서버
 python -m eval.retrieval                   # 검색만 평가
 python -m eval.run --name <run>            # 답변까지 평가
-python -m eval.judge_test --name <run>     # Judge 시험. JUDGE_VERSION을 올리면 다시 한다
+python -m eval.rejudge <run> ...           # 저장된 답을 다시 채점. 정답이나 Judge를 고친 뒤에 쓴다
+python -m eval.judge_test --name <run>     # Judge 시험. Judge 버전을 올리면 다시 한다
 ```
 
 나머지 명령은 각 파일 맨 위에 사용법이 있다.
@@ -50,12 +51,13 @@ python -m eval.judge_test --name <run>     # Judge 시험. JUDGE_VERSION을 올�
 ## 평가
 
 - 설정은 `dev`와 `unanswerable`로 고르고 `check`로 확인한다. `check`와 `edge` 결과를 보고 설정을 고치지 않는다.
-- `gold`는 설정을 모두 정한 뒤 기준선과 최종 설정으로 한 번씩만 돌린다. 그 뒤에는 문항도 설정도 바꾸지 않는다.
+- `gold`는 설정을 모두 정한 뒤 기준선과 최종 설정으로 한 번씩만 돌린다. 그 뒤에는 설정을 바꾸지 않는다.
+- 채점한 뒤 정답이 법령과 다른 것을 찾으면 고치고 `eval.rejudge`로 모든 run을 다시 채점한다. 무엇을 고쳤고 점수가 어떻게 바뀌었는지 README에 적는다.
 - 문항은 법령 원문을 보고 고친다. 모델 답에 맞춰 고치지 않는다.
 - 목록을 묻는 문항은 질문에 "모두"를 넣고 정답에 항목을 전부 적는다.
 - 같은 답을 다르게 말할 수 있으면 정답에 함께 적는다. 예: "5배를 연장 (25일이라고 말해도 맞음)"
 - 실험은 한 번에 한 가지만 바꾼다. 고른 설정은 `app/config.py`의 기본값에 반영한다.
-- 프롬프트를 바꾸면 `PROMPT_VERSION`이나 `JUDGE_VERSION`을 올린다.
+- 프롬프트를 바꾸면 그 프롬프트의 버전(`PROMPT_VERSION`, `CORRECTNESS_VERSION` 등)을 올린다.
 - 지표를 바꾸면 `eval/metrics.py`, `eval/gate.py`, README 지표 표를 함께 고친다.
 - README의 점수는 해당 run의 `summary.json`에서 옮긴다.
 

@@ -20,7 +20,8 @@ def why_not_comparable(summaries: list[dict]) -> list[str]:
     """점수를 직접 비교할 수 없는 이유. 비교할 수 있으면 빈 목록."""
     if not all("metrics" in s for s in summaries):
         return ["끝나지 않은 run이 있음"]
-    keys = ("data_sha256", "corpus_sha256", "judge_model", "judge_version", "judge_reasoning_effort")
+    keys = ("data_sha256", "corpus_sha256", "judge_model", "judge_reasoning_effort",
+            "correctness_version", "groundedness_version")
     reasons = [f"{k}가 다름" for k in keys if len({s["run"][k] for s in summaries}) > 1]
     if len({s["metrics"]["n"] for s in summaries}) > 1:
         reasons.append("채점한 문항 수가 다름")

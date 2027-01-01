@@ -13,7 +13,7 @@ from fastapi.testclient import TestClient
 
 from app import chunking, config, corpus, index, llm, main, rag, trace_report, usage
 from app.jsonl import read_jsonl, write_jsonl
-from eval import compare, gate, human, judge, judge_test, metrics, retrieval, run, runs
+from eval import compare, gate, human, judge, judge_test, metrics, rejudge, retrieval, run, runs
 
 QUESTION = "산업기능요원 의무복무기간은?"
 ANSWERED = {"status": "answered", "answer": "2년 10개월 [1]", "citations": [1]}
@@ -525,15 +525,15 @@ def test_judge_passes_only_when_all_facts_are_covered(monkeypatch, covered, cont
     assert judge.correctness("q", "a", ["사실1", "사실2"], "조문")["pass"] is passed
 
 
-def test_groundedness_keeps_citation_numbers(monkeypatch):
+def test_groundedness_judge_sees_question_and_evidence(monkeypatch):
     seen = []
 
     def fake(messages, **kwargs):
         seen.append(messages[1]["content"])
         return '{"claims": [{"claim": "c", "evidence": "", "supported": true}]}', {}
     monkeypatch.setattr(judge, "chat", fake)
-    assert judge.groundedness("2년 [3]", [{"n": 3, "text": "근거 글"}])["score"] == 1.0
-    assert "[3] 근거 글" in seen[0]
+    assert judge.groundedness("몇 년?", "2년 [3]", ["근거 글"])["score"] == 1.0
+    assert "몇 년?" in seen[0] and "근거 글" in seen[0]
 
 
 def test_outcome_counts():
@@ -612,6 +612,35 @@ def test_stopped_eval_run_continues_with_remaining_items(eval_run, monkeypatch):
     assert summary["metrics"]["n"] == 3 and not runs.why_not_comparable([summary])
 
 
+def test_rejudge_scores_only_what_changed(eval_run, monkeypatch, tmp_path):
+    monkeypatch.setattr(rag, "chat", fake_chat(ANSWERED))
+    data = tmp_path / "data.jsonl"
+    items = [{**FACT, "id": "a"}, {**FACT, "id": "b"}, {**UNANSWERABLE, "id": "c"}]
+    write_jsonl(data, items)
+    eval_run("--data", str(data))
+    monkeypatch.setattr(rejudge, "RUNS", tmp_path)
+    monkeypatch.setattr(rejudge, "EVAL_DIR", tmp_path)
+    monkeypatch.setattr(rag, "chat", outage)   # 답은 새로 만들지 않는다
+    before, calls = runs.load_summary("t")["metrics"], []
+
+    def count_calls(messages, schema, judge):
+        calls.append("groundedness" if "claims" in schema["properties"] else "correctness")
+        return fake_judge(messages, schema, judge)
+    monkeypatch.setattr(judge, "chat", count_calls)
+    assert rejudge.rejudge("t") == before and calls == []
+
+    write_jsonl(data, [{**items[0], "gold_articles": ["act-41"]}, *items[1:]])   # 정답을 고친 문항만
+    assert rejudge.rejudge("t")["retrieval_hit"] == 0.5 and calls == ["correctness"]
+
+    monkeypatch.setattr(judge, "GROUNDEDNESS_VERSION", "new")                    # 프롬프트를 고친 지표만
+    rejudge.rejudge("t")
+    assert calls[1:] == ["groundedness"] * 2 and runs.load_summary("t")["run"]["groundedness_version"] == "new"
+
+    write_jsonl(data, [{**items[0], "question": "다른 질문"}, *items[1:]])
+    with pytest.raises(ValueError):
+        rejudge.rejudge("t")
+
+
 def test_judge_cases_are_balanced():
     cases = read_jsonl(judge_test.CASES)
     questions = {item["id"] for item in read_jsonl(judge_test.QUESTIONS)}
@@ -637,8 +666,8 @@ def test_judge_test_counts_missed_wrong_answers(monkeypatch, tmp_path):
 
 def test_gate_tolerates_judge_noise_but_blocks_regression(monkeypatch):
     def summary(correctness, n=100, errors=0, judge_model="terra", cost=100):
-        conditions = dict.fromkeys(("data_sha256", "corpus_sha256", "judge_version",
-                                    "judge_reasoning_effort"), "same")
+        conditions = dict.fromkeys(("data_sha256", "corpus_sha256", "judge_reasoning_effort",
+                                    "correctness_version", "groundedness_version"), "same")
         scores = {**dict.fromkeys(gate.TOLERANCES, 1.0), "n": n, "errors": errors, "answer_correctness": correctness,
                   "answer_cost_krw": cost}
         return {"run": {**conditions, "judge_model": judge_model}, "metrics": scores}

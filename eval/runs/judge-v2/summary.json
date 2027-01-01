@@ -1,7 +1,8 @@
 {
   "judge_model": "gpt-6.1-terra",
-  "judge_version": "v2",
   "judge_reasoning_effort": "low",
+  "correctness_version": "v2",
+  "groundedness_version": "v2",
   "repeats": 3,
   "right_answers_passed": 1.0,
   "wrong_answers_caught": 1.0,
