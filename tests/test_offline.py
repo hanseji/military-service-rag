@@ -407,6 +407,13 @@ def test_retrieval_evaluation(service):
     assert result["hit"] == 1
 
 
+def test_retrieval_evaluation_skips_unanswerable_questions(service, monkeypatch, capsys):
+    monkeypatch.setattr(retrieval, "SETUPS", [("article", "dense")])
+    monkeypatch.setattr("sys.argv", ["retrieval", "--data", str(runs.EVAL_DIR / "edge.jsonl")])
+    retrieval.main()
+    assert "edge.jsonl 15개" in capsys.readouterr().out   # 24개 중 9개는 답이 없다
+
+
 # ---- 평가 결과 저장과 비교 ----
 def fake_judge(messages, schema, judge):
     """필수 사실이 빠졌다고 채점한다."""

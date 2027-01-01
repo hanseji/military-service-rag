@@ -35,7 +35,7 @@ def main():
     parser.add_argument("--data", type=Path, default=DEV)
     parser.add_argument("--top-k", type=int, default=config.TOP_K)
     args = parser.parse_args()
-    items = read_jsonl(args.data)
+    items = [item for item in read_jsonl(args.data) if item["answerable"]]
 
     print(f"{args.data.name} {len(items)}개\n")
     print(f"| 설정 | hit@{args.top_k} | MRR | 최저 점수 |\n|---|---|---|---|")
