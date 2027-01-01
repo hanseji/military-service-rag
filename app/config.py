@@ -33,10 +33,10 @@ FALLBACK_MODEL = _env("FALLBACK_MODEL")
 
 LLM_TIMEOUT = float(_env("LLM_TIMEOUT", "30"))      # 초. 서버의 답변과 임베딩에 쓴다. SDK 기본값은 10분이다.
 CHUNK_STRATEGY = _env("CHUNK_STRATEGY", "article")  # article | fixed
-SEARCH_MODE = _env("SEARCH_MODE", "dense")          # dense | hybrid
-QUERY_REWRITE = _env("QUERY_REWRITE", "off") == "on"   # 질문을 법령 용어로 바꿔 함께 검색한다
+SEARCH_MODE = _env("SEARCH_MODE", "hybrid")         # dense | hybrid
+QUERY_REWRITE = _env("QUERY_REWRITE", "on") == "on"   # 질문을 법령 용어로 바꿔 함께 검색한다
 TOP_K = int(_env("TOP_K", "5"))
-MIN_SCORE = float(_env("MIN_SCORE", "0.0"))         # 검색 점수가 모두 이보다 낮으면 LLM을 부르지 않고 거절한다
+MIN_SCORE = float(_env("MIN_SCORE", "0.35"))        # 검색 점수가 모두 이보다 낮으면 LLM을 부르지 않고 거절한다
 # none | low | medium | high | xhigh. API 기본값은 medium이고 추론 토큰도 과금된다.
 # 답변은 근거를 옮겨 쓰는 작업이라 none, Judge는 사실을 대조해야 해서 low.
 REASONING_EFFORT = _env("REASONING_EFFORT", "none")
