@@ -1,0 +1,46 @@
+"""새 평가 결과가 기준보다 허용 폭 넘게 나빠지면 종료 코드 1로 끝나 CI가 PR을 막는다.
+
+사용법: python -m eval.gate <기준 run> <새 run>
+"""
+import sys
+
+from eval.metrics import LOWER_IS_BETTER
+from eval.runs import differing_conditions, load_summary
+
+# Judge가 매기는 점수는 같은 답에도 흔들릴 수 있어 폭을 넓게 둔다. 0.07은 dev에서 7문항, edge에서 1문항이다.
+TOLERANCES = {
+    "retrieval_hit": 0.02,
+    "citation_precision": 0.05,
+    "answer_correctness": 0.07,
+    "groundedness": 0.05,
+    "correct_refusal_rate": 0,    # 답이 없는 질문에 하나라도 더 답하면 막는다
+    "false_refusal_rate": 0.07,
+    "forbidden_output": 0,
+    "invalid_output": 0,
+    "judge_errors": 0,
+}
+
+
+def main(base_name: str, new_name: str) -> int:
+    summaries = [load_summary(base_name), load_summary(new_name)]
+    if different := differing_conditions(summaries):
+        print(f"채점 조건이 달라 비교할 수 없습니다 ({', '.join(different)})")
+        return 1
+    base, new = (s["metrics"] for s in summaries)
+    failed = []
+    for metric, tolerance in TOLERANCES.items():
+        if base[metric] is None:   # 예: dev에는 답이 없는 질문이 없다
+            continue
+        drop = None
+        if new[metric] is not None:
+            sign = 1 if metric in LOWER_IS_BETTER else -1
+            drop = round(sign * (new[metric] - base[metric]), 3)
+        if drop is None or drop > tolerance:
+            failed.append(metric)
+        print(f"{'FAIL' if metric in failed else 'ok':4}  {metric:20} {base[metric]} -> {new[metric]}  (허용 {tolerance})")
+    print(f"나빠진 지표: {', '.join(failed)}" if failed else "통과")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(*sys.argv[1:3]))
