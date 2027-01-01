@@ -123,6 +123,13 @@ def test_search_finds_obvious_article(service, mode):
     assert "act-39" in {i for chunk, _ in hits for i in chunk.article_ids}
 
 
+def test_hybrid_search_uses_keyword_rank(service, monkeypatch):
+    third = service.index.search(QUESTION, 3, "dense")[2][0].id
+    keyword = np.array([float(chunk.id == third) for chunk in service.index.chunks])   # 단어 검색에는 이 조문만 걸린다
+    monkeypatch.setattr(service.index.bm25, "scores", lambda query: keyword)
+    assert service.index.search(QUESTION, 1, "hybrid")[0][0].id == third
+
+
 def test_unfinished_or_outdated_index_is_rejected(monkeypatch, tmp_path):
     articles = chunking.load_articles()
     monkeypatch.setattr(config, "INDEX_DIR", tmp_path)
@@ -284,6 +291,22 @@ def test_failed_rerank_keeps_search_order(service, monkeypatch, broken):
     assert out["fallbacks"] == ["original_ranking"] and out["status"] == "answered"
 
 
+def test_server_gives_same_result_as_eval(service, monkeypatch):
+    """평가 점수가 서버의 답을 대표하려면 두 경로가 같아야 한다."""
+    replies = {"search_query": {"query": "산업기능요원 의무복무기간"}, "ranking": {"ranking": [7, 2]}, "rag_answer": ANSWERED}
+
+    async def achat(messages, schema):
+        return fake_chat(replies[schema["title"]])()
+    monkeypatch.setattr(rag, "chat", lambda messages, schema: fake_chat(replies[schema["title"]])())
+    monkeypatch.setattr(rag, "achat", achat)
+    monkeypatch.setattr(service.index, "top_hits_agree", lambda text: False)
+    service.query_rewrite, service.rerank_candidates = True, 20
+    evaluated, served = service.answer("병특 몇 년 해?"), asyncio.run(service.aanswer("병특 몇 년 해?"))
+    for out in (evaluated, served):
+        out["usage"].pop("latency_s")
+    assert served == evaluated and served["usage"]["llm_calls"] == 3
+
+
 def test_stream_reads_citations_from_text(service, monkeypatch):
     monkeypatch.setattr(rag, "achat_stream", fake_stream("복무기간은 ", "2년 10개월입니다 [1].", FAKE_USAGE))
     events = collect(service.astream(QUESTION))
@@ -306,6 +329,16 @@ def test_embedding_outage_falls_back_to_keyword_search(service, monkeypatch):
     out = asyncio.run(service.aanswer(QUESTION))
     assert out["fallbacks"] == ["keyword_search"] and out["status"] == "answered"
     assert "act-39" in {i for r in out["retrieved"] for i in r["article_ids"]}
+
+
+def test_embedding_outage_still_reranks(service, monkeypatch):
+    async def achat(messages, schema):
+        return rank_then_answer([2, 1])(messages, schema)
+    service.rerank_candidates = 20
+    monkeypatch.setattr(index, "embed", outage)
+    monkeypatch.setattr(rag, "achat", achat)
+    out = asyncio.run(service.aanswer(QUESTION))
+    assert out["fallbacks"] == ["keyword_search"] and out["usage"]["llm_calls"] == 2
 
 
 @pytest.mark.parametrize("reasoning_effort, sent", [("none", True), ("low", False)])
@@ -352,7 +385,20 @@ def test_broken_stream_ends_with_articles(service, monkeypatch):
     assert done["type"] == "done" and done["reason"] == "generation_failed" and done["citations"]
 
 
-# ---- API와 기록 ----
+# ---- 설정, API, 기록 ----
+def test_misspelled_setting_stops_startup(monkeypatch):
+    monkeypatch.setenv("SEARCH_MODE", "bm25")
+    with pytest.raises(ValueError):
+        config._choice("SEARCH_MODE", "hybrid", "dense")
+
+
+def test_server_does_not_start_without_index(monkeypatch, tmp_path):
+    monkeypatch.setattr(config, "INDEX_DIR", tmp_path)
+    main.get_rag.cache_clear()
+    with pytest.raises(RuntimeError), TestClient(main.app):
+        pass
+
+
 def test_api_response_and_trace(service, monkeypatch):
     monkeypatch.setattr(rag, "achat", fake_achat(ANSWERED))
     monkeypatch.setattr(rag, "achat_stream", fake_stream("2년 10개월 [1]", FAKE_USAGE))
@@ -367,6 +413,22 @@ def test_api_response_and_trace(service, monkeypatch):
     assert [r["trace_id"] for r in rows] == [response["trace_id"], streamed["trace_id"]]
     summary = trace_report.summarize(rows)
     assert summary["answered_rate"] == 1.0 and summary["cost_krw"] == pytest.approx(2 * 141 * usage.VAT) and summary["alerts"] == []
+
+
+def test_api_passes_top_k(service, monkeypatch):
+    monkeypatch.setattr(rag, "achat", fake_achat(ANSWERED))
+    monkeypatch.setattr(rag, "achat_stream", fake_stream("2년 10개월 [1]", FAKE_USAGE))
+    monkeypatch.setattr(main, "get_rag", lambda: service)
+    for path in ("/query", "/query/stream"):
+        TestClient(main.app).post(path, json={"question": QUESTION, "top_k": 1})
+    assert [row["top_k"] for row in trace_report.load(1)] == [1, 1]
+
+
+@pytest.mark.parametrize("body", [{"question": "가"}, {"question": "가" * 501},
+                                  {"question": QUESTION, "top_k": 0}, {"question": QUESTION, "top_k": 11}])
+def test_request_limits(body):
+    with pytest.raises(ValueError):
+        main.QueryRequest(**body)
 
 
 def test_question_text_is_cleaned():

@@ -13,6 +13,14 @@ def _env(name: str, default: str = "") -> str:
     return os.getenv(name) or default
 
 
+def _choice(name: str, *allowed: str) -> str:
+    """정해진 값 중 하나. 첫 번째가 기본값이다. 오타를 넘기면 다른 설정으로 돌면서도 알 수 없어 바로 멈춘다."""
+    value = _env(name, allowed[0])
+    if value not in allowed:
+        raise ValueError(f"{name}={value}: {', '.join(allowed)} 중 하나로 적으세요.")
+    return value
+
+
 # 엘리스 ML API는 모델마다 주소가 다르다.
 LLM_BASE_URL = _env("LLM_BASE_URL")
 LLM_API_KEY = _env("LLM_API_KEY")
@@ -32,12 +40,12 @@ FALLBACK_API_KEY = _env("FALLBACK_API_KEY", LLM_API_KEY)
 FALLBACK_MODEL = _env("FALLBACK_MODEL")
 
 LLM_TIMEOUT = float(_env("LLM_TIMEOUT", "10"))      # 초. 서버의 답변과 임베딩에 쓴다. 보통 한 번에 2초 안에 끝난다.
-CHUNK_STRATEGY = _env("CHUNK_STRATEGY", "article")  # article | fixed
-SEARCH_MODE = _env("SEARCH_MODE", "hybrid")         # dense | hybrid
-QUERY_REWRITE = _env("QUERY_REWRITE", "on") == "on"   # 질문을 법령 용어로 바꿔 함께 검색한다
+CHUNK_STRATEGY = _choice("CHUNK_STRATEGY", "article", "fixed")
+SEARCH_MODE = _choice("SEARCH_MODE", "hybrid", "dense")
+QUERY_REWRITE = _choice("QUERY_REWRITE", "on", "off") == "on"   # 질문을 법령 용어로 바꿔 함께 검색한다
 RERANK_CANDIDATES = int(_env("RERANK_CANDIDATES", "20"))   # LLM이 순위를 다시 매길 후보 수. 0이면 하지 않는다
 TOP_K = int(_env("TOP_K", "5"))
-MIN_SCORE = float(_env("MIN_SCORE", "0.35"))        # 검색 점수가 모두 이보다 낮으면 LLM을 부르지 않고 거절한다
+MIN_SCORE = float(_env("MIN_SCORE", "0.35"))        # 검색 점수가 모두 이보다 낮으면 답변 모델을 부르지 않고 거절한다
 # none | low | medium | high | xhigh. API 기본값은 medium이고 추론 토큰도 과금된다.
 # 답변은 근거를 옮겨 쓰는 작업이라 none, Judge는 사실을 대조해야 해서 low.
 REASONING_EFFORT = _env("REASONING_EFFORT", "none")

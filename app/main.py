@@ -29,7 +29,7 @@ app = FastAPI(title="병역 법령 RAG QA", lifespan=lifespan)
 
 class QueryRequest(BaseModel):
     question: str = Field(..., min_length=2, max_length=500, examples=["보충역 산업기능요원의 복무기간은?"])
-    top_k: int = Field(config.TOP_K, ge=1, le=20)
+    top_k: int = Field(config.TOP_K, ge=1, le=10)
 
     @field_validator("question", mode="before")
     @classmethod

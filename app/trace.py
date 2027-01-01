@@ -5,7 +5,8 @@ from datetime import datetime
 from app import config
 from app.jsonl import append_jsonl
 
-LOGGED_CONFIG = ("strategy", "search_mode", "query_rewrite", "rerank_candidates", "top_k", "llm_model", "prompt_version")
+LOGGED_CONFIG = ("strategy", "search_mode", "query_rewrite", "rerank_candidates", "top_k", "min_score",
+                 "llm_model", "prompt_version")
 
 
 def record(result: dict, endpoint: str) -> str:
