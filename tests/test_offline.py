@@ -393,7 +393,7 @@ def test_groundedness_keeps_citation_numbers(monkeypatch):
 
     def fake(messages, **kwargs):
         seen.append(messages[1]["content"])
-        return '{"claims": [{"claim": "c", "supported": true}]}', {}
+        return '{"claims": [{"claim": "c", "evidence": "", "supported": true}]}', {}
     monkeypatch.setattr(judge, "chat", fake)
     assert judge.groundedness("2년 [3]", [{"n": 3, "text": "근거 글"}])["score"] == 1.0
     assert "[3] 근거 글" in seen[0]
@@ -423,7 +423,7 @@ def test_retrieval_evaluation_skips_unanswerable_questions(service, monkeypatch,
 def fake_judge(messages, schema, judge):
     """필수 사실이 빠졌다고 채점한다."""
     if "claims" in schema["properties"]:
-        return json.dumps({"claims": [{"claim": "2년 10개월", "supported": True}]}), {}
+        return json.dumps({"claims": [{"claim": "2년 10개월", "evidence": "", "supported": True}]}), {}
     return json.dumps({"facts": [{"number": 1, "evidence": "", "covered": False}],
                        "contradiction_detail": "", "contradiction": False}), {}
 
