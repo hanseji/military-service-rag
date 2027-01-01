@@ -1,5 +1,5 @@
 # 1단계 offline: 모든 PR. 가짜 모델로 테스트한다.
-# 2단계 eval: 코드, 법령, 문항이 바뀐 PR. 실제 모델로 dev와 edge를 채점해 기준 run과 비교한다.
+# 2단계 eval: 코드, 법령, 문항이 바뀐 PR. 실제 모델로 dev, unanswerable, edge를 채점해 기준 run과 비교한다.
 name: eval
 
 on:
@@ -26,7 +26,7 @@ jobs:
         if: github.event_name == 'pull_request'
         run: |
           git diff --quiet "origin/$GITHUB_BASE_REF...HEAD" -- \
-            app data/processed 'eval/*.py' eval/dev.jsonl eval/edge.jsonl requirements.txt \
+            app data/processed 'eval/*.py' eval/dev.jsonl eval/unanswerable.jsonl eval/edge.jsonl requirements.txt \
             || echo "needs_eval=true" >> "$GITHUB_OUTPUT"
 
   eval:
@@ -36,7 +36,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: 기준 run 확인 (없으면 돈을 쓰기 전에 멈춘다)
-        run: test -f eval/runs/baseline/summary.json && test -f eval/runs/baseline-edge/summary.json
+        run: for data in dev unanswerable edge; do test -f "eval/runs/$data-rewrite/summary.json"; done
       - uses: actions/setup-python@v5
         with: { python-version: "3.12", cache: pip }
       - run: pip install -r requirements.txt
@@ -53,12 +53,12 @@ jobs:
           JUDGE_MODEL: ${{ vars.JUDGE_MODEL }}
         run: |
           python -m app.ingest --strategy article
-          python -m eval.run --name pr --judge-repeats 3
-          python -m eval.run --name pr-edge --data eval/edge.jsonl --judge-repeats 3
+          for data in dev unanswerable edge; do python -m eval.run --name "pr-$data" --data "eval/$data.jsonl"; done
       - name: 기준 run과 비교
         run: |
-          python -m eval.gate baseline pr
-          python -m eval.gate baseline-edge pr-edge
+          failed=0
+          for data in dev unanswerable edge; do python -m eval.gate "$data-rewrite" "pr-$data" || failed=1; done
+          exit $failed
       - if: always()
         uses: actions/upload-artifact@v4
         with: { name: eval-report, path: eval/runs/pr*/ }

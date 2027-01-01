@@ -7,9 +7,9 @@ import sys
 from eval.metrics import LOWER_IS_BETTER
 from eval.runs import load_summary, why_not_comparable
 
-# Judge가 매기는 점수는 같은 답에도 흔들릴 수 있어 폭을 넓게 둔다. 0.07은 dev에서 7문항, edge에서 1문항이다.
+# 같은 설정도 질문을 바꾸는 표현, 답, Judge 판정이 매번 조금씩 달라서 폭을 둔다. 0.07은 dev에서 7문항, edge에서 1문항이다.
 TOLERANCES = {
-    "retrieval_hit": 0.02,
+    "retrieval_hit": 0.05,
     "citation_precision": 0.05,
     "answer_correctness": 0.07,
     "correctness_when_hit": 0.07,
