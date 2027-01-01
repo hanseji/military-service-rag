@@ -20,8 +20,8 @@ def change(metric: str, first: float | None, last: float | None) -> str:
     return f"{diff:+} ({'개선' if improved else '악화'})"
 
 
-def chance(gained: int, lost: int) -> float:
-    """두 설정의 실력이 같을 때 이만큼 한쪽으로 쏠릴 확률 (부호 검정). 작을수록 우연이 아니다."""
+def p_value(gained: int, lost: int) -> float:
+    """부호 검정. 두 설정의 실력이 같다고 할 때 이만큼 또는 더 한쪽으로 쏠릴 확률이다."""
     n = gained + lost
     return min(1.0, 2 * sum(comb(n, k) for k in range(min(gained, lost) + 1)) / 2 ** n)
 
@@ -32,7 +32,7 @@ def changed_questions(first: str, last: str, field: str) -> str:
     pairs = [(before[i], after[i]) for i in before if before[i] is not None and after[i] is not None]
     gained = sum(a > b for b, a in pairs)
     lost = sum(a < b for b, a in pairs)
-    return f"새로 맞힌 문항 {gained}, 새로 틀린 문항 {lost}, 우연일 확률 {chance(gained, lost):.3f}"
+    return f"새로 맞힌 문항 {gained}, 새로 틀린 문항 {lost}, p값 {p_value(gained, lost):.3f}"
 
 
 def main(names: list[str]):
