@@ -32,7 +32,7 @@ def cost(model: str, input_tokens: int, output_tokens: int, cached_tokens: int =
 def total_cost(rows: list[dict]) -> float | None:
     """LLM을 부른 행의 비용 합계. 단가를 모르는 모델이 섞이면 None.
 
-    평가 결과에는 cached_tokens가 없어 정가로 계산된다. 같은 문항을 다시 돌려 생긴 할인이 비교에 섞이지 않는다.
+    평가 결과에는 cached_tokens를 남기지 않아 캐시 할인 없이 계산된다. 다시 돌린 run이 더 싸 보이지 않게 하기 위해서다.
     """
     costs = [cost(r["model"], r["input_tokens"], r["output_tokens"], r.get("cached_tokens", 0))
              for r in rows if r.get("model")]
