@@ -30,7 +30,7 @@ def summarize(rows: list[dict]) -> dict:
     n = len(rows)
     reasons = Counter(r["reason"] for r in rows)
     # 키워드 검색으로 대체된 요청의 점수는 코사인이 아니라서 뺀다
-    top_scores = [r["top1_score"] for r in rows if r["retrieved"] and "keyword_search" not in r["fallbacks"]]
+    best_scores = [r["best_score"] for r in rows if r["retrieved"] and "keyword_search" not in r["fallbacks"]]
     summary = {
         "requests": n,
         "answered_rate": sum(r["status"] == "answered" for r in rows) / n,
@@ -38,7 +38,7 @@ def summarize(rows: list[dict]) -> dict:
            ("low_retrieval_score", "no_valid_citation", "invalid_output", "generation_failed")},
         "fallback_rate": sum(bool(r["fallbacks"]) for r in rows) / n,
         "p95_latency_s": float(np.percentile([r["latency_s"] for r in rows], 95)),
-        "mean_top1_score": float(np.mean(top_scores)) if top_scores else None,
+        "mean_best_score": float(np.mean(best_scores)) if best_scores else None,
         "cost_krw": total_cost(rows),
     }
     summary["alerts"] = [name for name, limit in ALERTS.items() if summary[name] > limit]

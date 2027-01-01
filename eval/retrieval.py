@@ -1,4 +1,4 @@
-"""답변은 만들지 않고 검색만 평가한다. 질문을 바꾸고 임베딩하는 비용(문항 100개에 10원 남짓)만 든다.
+"""답변은 만들지 않고 검색만 평가한다. 문항 100개에 200원쯤 들고, 대부분 순위를 다시 매기는 비용이다.
 
 사용법: python -m eval.retrieval                            설정 고르기 (dev)
         python -m eval.retrieval --data eval/check.jsonl   고른 설정 확인
@@ -13,43 +13,44 @@ from pathlib import Path
 from statistics import mean
 
 from app import config
-from app.index import Index
 from app.jsonl import read_jsonl
 from app.rag import RAG
 from eval import metrics
 from eval.runs import DEV
 
-# (청킹, 검색 방식, 질문 바꾸기)
-SETUPS = [("fixed", "dense", False), ("article", "dense", False), ("article", "hybrid", False),
-          ("article", "dense", True), ("article", "hybrid", True)]
+# 한 번에 한 가지만 바꿔 비교한다
+SETUPS = {
+    "fixed-dense": {"strategy": "fixed", "search_mode": "dense", "query_rewrite": False, "rerank_candidates": 0},
+    "article-dense": {"strategy": "article", "search_mode": "dense", "query_rewrite": False, "rerank_candidates": 0},
+    "article-hybrid": {"strategy": "article", "search_mode": "hybrid", "query_rewrite": False, "rerank_candidates": 0},
+    "article-dense-rewrite": {"strategy": "article", "search_mode": "dense", "query_rewrite": True, "rerank_candidates": 0},
+    "article-hybrid-rewrite": {"strategy": "article", "search_mode": "hybrid", "query_rewrite": True, "rerank_candidates": 0},
+    "article-hybrid-rewrite-rerank": {"strategy": "article", "search_mode": "hybrid", "query_rewrite": True, "rerank_candidates": 20},
+}
 
 
-def evaluate(index: Index, mode: str, items: list[dict], search_texts: list[str], top_k: int) -> dict:
-    found, best_scores = [], []
-    for item, text in zip(items, search_texts):
-        hits = index.search(text, top_k, mode)
-        found.append(metrics.retrieval(item, [chunk.article_ids for chunk, _ in hits]))
-        best_scores.append(max(score for _, score in hits))
+def evaluate(rag: RAG, items: list[dict], top_k: int) -> dict:
+    with ThreadPoolExecutor(8) as pool:
+        results = [result for _, result, _ in pool.map(lambda item: rag.retrieve(item["question"], top_k), items)]
+    found = [metrics.retrieval(item, [hit["article_ids"] for hit in result["retrieved"]])
+             for item, result in zip(items, results)]
     return {"hit": mean(f["hit"] for f in found), "mrr": mean(f["reciprocal_rank"] for f in found),
-            "lowest_score": min(best_scores)}
+            "lowest_score": min(result["best_score"] for result in results)}
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--data", type=Path, default=DEV)
     parser.add_argument("--top-k", type=int, default=config.TOP_K)
+    parser.add_argument("--setups", nargs="+", default=list(SETUPS), choices=list(SETUPS))
     args = parser.parse_args()
     items = [item for item in read_jsonl(args.data) if item["answerable"]]
 
-    questions = [item["question"] for item in items]
-    with ThreadPoolExecutor(8) as pool:
-        rewritten = [text for text, _ in pool.map(RAG.rewrite, questions)]
-
     print(f"{args.data.name} {len(items)}개\n")
     print(f"| 설정 | hit@{args.top_k} | MRR | 최저 점수 |\n|---|---|---|---|")
-    for strategy, mode, rewrite in SETUPS:
-        result = evaluate(Index(strategy), mode, items, rewritten if rewrite else questions, args.top_k)
-        print(f"| {strategy}-{mode}{'-rewrite' if rewrite else ''} | {result['hit']:.3f} | {result['mrr']:.3f} | {result['lowest_score']:.3f} |")
+    for name in args.setups:
+        result = evaluate(RAG(**SETUPS[name], min_score=0.0), items, args.top_k)
+        print(f"| {name} | {result['hit']:.3f} | {result['mrr']:.3f} | {result['lowest_score']:.3f} |")
 
 
 if __name__ == "__main__":

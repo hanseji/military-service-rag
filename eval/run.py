@@ -129,6 +129,7 @@ def main():
     parser.add_argument("--search", default=config.SEARCH_MODE, choices=["dense", "hybrid"])
     parser.add_argument("--rewrite", default=config.QUERY_REWRITE, action=argparse.BooleanOptionalAction,
                         help="질문을 법령 용어로 바꿔 함께 검색")
+    parser.add_argument("--rerank", type=int, default=config.RERANK_CANDIDATES, help="순위를 다시 매길 후보 수")
     parser.add_argument("--top-k", type=int, default=config.TOP_K)
     parser.add_argument("--min-score", type=float, default=config.MIN_SCORE)
     parser.add_argument("--judge-repeats", type=int, default=1)
@@ -138,7 +139,7 @@ def main():
 
     items = read_jsonl(args.data)[:args.limit]
     articles = {a["id"]: a for a in load_articles()}
-    rag = RAG(args.strategy, args.search, args.min_score, args.rewrite)
+    rag = RAG(args.strategy, args.search, args.min_score, args.rewrite, args.rerank)
     info = {
         "name": args.name, "config": rag.describe(args.top_k),
         "judge_model": config.JUDGE_MODEL, "judge_version": judge.JUDGE_VERSION,

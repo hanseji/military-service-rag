@@ -35,6 +35,7 @@ LLM_TIMEOUT = float(_env("LLM_TIMEOUT", "30"))      # 초. 서버의 답변과 �
 CHUNK_STRATEGY = _env("CHUNK_STRATEGY", "article")  # article | fixed
 SEARCH_MODE = _env("SEARCH_MODE", "hybrid")         # dense | hybrid
 QUERY_REWRITE = _env("QUERY_REWRITE", "on") == "on"   # 질문을 법령 용어로 바꿔 함께 검색한다
+RERANK_CANDIDATES = int(_env("RERANK_CANDIDATES", "20"))   # LLM이 순위를 다시 매길 후보 수. 0이면 하지 않는다
 TOP_K = int(_env("TOP_K", "5"))
 MIN_SCORE = float(_env("MIN_SCORE", "0.35"))        # 검색 점수가 모두 이보다 낮으면 LLM을 부르지 않고 거절한다
 # none | low | medium | high | xhigh. API 기본값은 medium이고 추론 토큰도 과금된다.
