@@ -1,0 +1,8 @@
+.env
+__pycache__/
+data/raw/
+data/cache/
+data/index/
+data/traces/
+data/usage.jsonl
+.pytest_cache/
