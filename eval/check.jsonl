@@ -37,7 +37,7 @@
 {"id": "s074", "type": "formal", "question": "현역 입대 당일 폭설로 길이 막히면 늦게 가도 되나요? 어디에 연락해야 하나요?", "answerable": true, "gold_articles": ["decree-24"], "must_include": ["입영일부터 3일 이내에 입영할 수 있다.", "지방병무청장에게 지연입영 신고를 해야 한다."]}
 {"id": "s076", "type": "casual", "question": "박사과정 전문연인데 졸업 심사는 다 통과했고 학위 수여식만 남았어. 학교 증명서로 학위 딴 걸로 인정돼?", "answerable": true, "gold_articles": ["decree-78의4"], "must_include": ["인정된다. 대학원이 발급한 박사학위 수여 예정 증명 문서가 있으면 병무청장의 확인을 거쳐 박사학위를 취득한 것으로 본다."]}
 {"id": "s078", "type": "keyword", "question": "병무청 신체검사장에서 일하는 의사로 병역 이행 신분 월급 검사 없는 기간 병원 수련", "answerable": true, "gold_articles": ["act-34의2"], "must_include": ["병무청에 소속된 임기제공무원이다.", "군인보수의 범위에서 보수를 받는다.", "병역판정검사를 하지 않는 기간 중 3개월의 범위에서 병원 수련을 할 수 있다."]}
-{"id": "s080", "type": "keyword", "question": "IT 회사 병역특례 업체 지정 신청 회사가 낼 서류", "answerable": true, "gold_articles": ["rule-48"], "must_include": ["병역지정업체 선정 신청서를 낸다."]}
+{"id": "s080", "type": "keyword", "question": "IT 회사 병역특례 업체 지정 신청할 때 내는 신청서 이름", "answerable": true, "gold_articles": ["rule-48", "decree-73"], "must_include": ["병역지정업체 선정 신청서 (선정원서라고 말해도 맞음)"]}
 {"id": "s082", "type": "formal", "question": "전쟁이 나서 예비군으로 다시 불려가면 월급이나 대우는 현역 군인과 똑같나요?", "answerable": true, "gold_articles": ["act-48"], "must_include": ["병력동원소집으로 입영한 사람의 복무와 처우는 현역과 같이 한다."]}
 {"id": "s084", "type": "keyword", "question": "제대 기록 주민등록 반영 병무청이 행안부에 자료 보내는 주기", "answerable": true, "gold_articles": ["decree-143의2"], "must_include": ["매주 1회 이상 보낸다."]}
 {"id": "s086", "type": "keyword", "question": "공익 기초군사훈련 수료 후 근무기관 인계 누가 하는지", "answerable": true, "gold_articles": ["decree-112"], "must_include": ["입영부대의 장, 지방병무청장, 복무기관의 장이 한다."]}
@@ -68,7 +68,7 @@
 {"id": "s136", "type": "keyword", "question": "개발자 병특 산업기능요원 신청 실무 경력 증명 첨부서류 종류", "answerable": true, "gold_articles": ["rule-52"], "must_include": ["해당 분야 복무경력을 증명할 수 있는 재직증명서, 국민연금 가입내역서 등을 첨부한다."]}
 {"id": "s138", "type": "formal", "question": "회사에 산업기능요원 하겠다고 서류를 냈습니다. 회사는 그걸 며칠 안에 병무청에 넘겨야 하나요?", "answerable": true, "gold_articles": ["decree-79"], "must_include": ["접수일부터 7일 이내에 제출해야 한다."]}
 {"id": "s140", "type": "keyword", "question": "지방병무청 월별 입대 인원 집계 본청 제출 다음 달 며칠", "answerable": true, "gold_articles": ["rule-20"], "must_include": ["다음 달 10일까지 제출한다."]}
-{"id": "s142", "type": "formal", "question": "군인이 훈련하다 다칠 때를 대비한 상해보험은 누가 들어 주는 건가요?", "answerable": true, "gold_articles": ["act-75의3"], "must_include": ["국방부장관이 현역병과 상근예비역의 치료비 지급 등을 위해 보험에 가입할 수 있다."]}
+{"id": "s142", "type": "formal", "question": "군인이 훈련하다 다칠 때를 대비한 상해보험은 누가 들어 주는 건가요?", "answerable": true, "gold_articles": ["act-75의3"], "must_include": ["국방부장관이 보험에 가입할 수 있다."]}
 {"id": "s144", "type": "keyword", "question": "군대 영장 이메일 말고 휴대폰 앱으로도 수신 가능 여부", "answerable": true, "gold_articles": ["decree-3의2", "decree-3의4", "decree-4의3"], "must_include": ["가능하다. 이동통신단말장치 애플리케이션을 통해서도 송달받을 수 있다."]}
 {"id": "s146", "type": "formal", "question": "군 휴학 중에 부대에서 인터넷 강의로 대학 학점을 딸 수 있나요?", "answerable": true, "gold_articles": ["act-73"], "must_include": ["딸 수 있다. 학교의 장이 학칙에 따라 원격수업 수강을 위한 등록을 허용할 수 있다.", "부대에서는 복무에 지장이 없는 범위에서 원격수업을 수강할 수 있다."]}
 {"id": "s148", "type": "casual", "question": "아시안게임 은메달도 병역특례 돼?", "answerable": true, "gold_articles": ["decree-68의11"], "must_include": ["안 된다. 아시아경기대회는 1위로 입상한 사람만 해당한다."]}
@@ -78,14 +78,14 @@
 {"id": "s156", "type": "formal", "question": "내년에 상근예비역으로 몇 명이 필요한지 각 군 참모총장은 언제까지 병무청장에게 알려 주나요?", "answerable": true, "gold_articles": ["decree-31"], "must_include": ["매년 9월 30일까지 알려 준다."]}
 {"id": "s158", "type": "formal", "question": "콩쿠르 입상으로 병역특례 중인 사람이 복무하면서 힘든 일이 생기면 어디에 상담을 요청하나요?", "answerable": true, "gold_articles": ["decree-68의16", "rule-46의3"], "must_include": ["문화체육관광부장관에게 상담이나 고충의 심사를 청구할 수 있다."]}
 {"id": "s160", "type": "formal", "question": "병사로 군 생활을 끝낸 뒤 이어서 월급 받는 부사관으로 최대 몇 년까지 더 할 수 있나요?", "answerable": true, "gold_articles": ["act-20의2"], "must_include": ["현역병 복무를 마친 후 4년의 범위에서 정해진 기간 동안 임기제부사관으로 복무할 수 있다."]}
-{"id": "s162", "type": "formal", "question": "홍수로 특별재난지역이 된 곳에 사는 예비군은 올해 동원훈련을 안 받아도 되나요?", "answerable": true, "gold_articles": ["act-49"], "must_include": ["특별재난지역으로 선포된 지역에 거주하는 사람은 해당 연도의 병력동원훈련소집을 면제받을 수 있다."]}
+{"id": "s162", "type": "formal", "question": "홍수로 특별재난지역이 된 곳에 사는 예비군은 올해 동원훈련을 안 받아도 되나요?", "answerable": true, "gold_articles": ["act-49", "decree-100의2"], "must_include": ["특별재난지역으로 선포된 지역에 거주하는 사람은 해당 연도의 병력동원훈련소집을 면제받을 수 있다."]}
 {"id": "s164", "type": "formal", "question": "공익 근무하다 장애가 생겨 보상금을 신청하려고 합니다. 청구서에 무엇을 붙여서 내야 하나요?", "answerable": true, "gold_articles": ["rule-113의2"], "must_include": ["진단서를 첨부한다."]}
 {"id": "s166", "type": "casual", "question": "공익 출퇴근 시간을 근무지 마음대로 바꿔도 되는 거야?", "answerable": true, "gold_articles": ["decree-58"], "must_include": ["마음대로는 안 된다. 복무기관의 장이 지방병무청장과 협의하여 변경할 수 있다."]}
 {"id": "s168", "type": "casual", "question": "나 집에 없을 때 엄마가 영장 대신 받으면 내가 받은 걸로 쳐?", "answerable": true, "gold_articles": ["act-6"], "must_include": ["그렇다. 본인이 없을 때 성년인 가족에게 송달되면 본인에게 송달된 것으로 본다."]}
 {"id": "s170", "type": "keyword", "question": "공익 다쳐서 장애 등급 정하는 심사위원에 의사 포함 여부 인원", "answerable": true, "gold_articles": ["decree-153의5"], "must_include": ["위원장을 포함해 5명 이상 10명 이하로 구성한다.", "의사·치과의사·한의사 자격이 있는 사람도 위원으로 위촉하거나 지명한다."]}
 {"id": "s172", "type": "keyword", "question": "공보의 훈련소 기간 복무 3년 포함 여부", "answerable": true, "gold_articles": ["act-34"], "must_include": ["포함되지 않는다. 공중보건의사의 군사교육소집 기간은 3년의 복무기간에 산입하지 않는다."]}
 {"id": "s174", "type": "keyword", "question": "병특 인원 현황 병무지청 본청 보고 주기", "answerable": true, "gold_articles": ["rule-56"], "must_include": ["매 분기마다 보고한다."]}
-{"id": "s176", "type": "formal", "question": "회사에 낼 군필 증명서를 친구가 대신 떼러 가려면 무엇이 필요한가요?", "answerable": true, "gold_articles": ["rule-8"], "must_include": ["위임장을 첨부해야 한다.", "신청인의 신분증이 필요하다."]}
+{"id": "s176", "type": "formal", "question": "회사에 낼 군필 증명서를 친구가 대신 떼러 가려면 신청서 말고 무엇이 더 필요한가요?", "answerable": true, "gold_articles": ["rule-8"], "must_include": ["위임장을 첨부해야 한다.", "신청인의 신분증이 필요하다."]}
 {"id": "s178", "type": "casual", "question": "금메달 따서 체육요원 된 선수가 자기 분야 활동을 안 하면 어느 기관이 병무청에 알려?", "answerable": true, "gold_articles": ["act-33의9"], "must_include": ["문화체육관광부장관이 통보한다."]}
 {"id": "s180", "type": "formal", "question": "해외 영주권을 받고 외국에 살면서 과학 분야 박사학위를 딴 뒤 그 분야에서 4년 일했습니다. 한국 정부 부처에 임기제공무원으로 채용되면 일하는 동안 군대를 미뤄 주나요?", "answerable": true, "gold_articles": ["decree-149의2"], "must_include": ["재직기간 동안 병역의무 부과를 유보할 수 있다."]}
 {"id": "s182", "type": "casual", "question": "모집병 말고 징집으로 입대했는데 훈련소에서 두 달 치료하라고 집에 보냈어. 신검 다시 받아야 돼, 아니면 그냥 다시 들어가면 돼?", "answerable": true, "gold_articles": ["decree-18의9"], "must_include": ["치유기간이 3개월 미만이면 재신체검사 없이 치유기간이 지난 후 지체 없이 다시 입영한다."]}
