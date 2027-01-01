@@ -3,7 +3,7 @@
 사용법: python -m eval.judge_test --name judge-v2
 
 judge_cases.jsonl은 맞는 답 20개와, 그 답을 한 군데만 틀리게 바꾼 답 20개다. 맞는지 미리 알고 있어서
-평가 결과에 오답이 적어도 Judge가 오답을 놓치는지 알 수 있다. 앞 20개는 질문이 모두 달라 사람 채점에도 쓴다.
+평가 결과에 오답이 적어도 Judge가 오답을 놓치는지 알 수 있다.
 """
 import argparse
 import sys

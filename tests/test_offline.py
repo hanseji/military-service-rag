@@ -478,9 +478,8 @@ def test_stopped_eval_run_continues_with_remaining_items(eval_run, monkeypatch):
 def test_judge_cases_are_balanced():
     cases = read_jsonl(judge_test.CASES)
     questions = {item["id"] for item in read_jsonl(judge_test.QUESTIONS)}
-    assert {c["question_id"] for c in cases} <= questions
-    assert len({c["question_id"] for c in cases[:20]}) == 20      # 사람이 채점할 문항은 질문이 겹치지 않는다
-    assert [sum(c["is_correct"] for c in part) for part in (cases[:20], cases[20:])] == [10, 10]
+    right, wrong = ([c["question_id"] for c in cases if c["is_correct"] is value] for value in (True, False))
+    assert sorted(right) == sorted(wrong) and len(set(right)) == 20 and set(right) <= questions
 
 
 def test_judge_test_counts_missed_wrong_answers(monkeypatch, tmp_path):
@@ -524,6 +523,14 @@ def test_compare_counts_changed_questions(tmp_path, monkeypatch):
     assert compare.changed_questions("a", "b", "correct") == "새로 맞힌 문항 3, 새로 틀린 문항 1, 우연일 확률 0.62"
     assert compare.chance(0, 0) == 1.0
     assert round(compare.chance(10, 1), 3) == 0.012
+
+
+def test_human_sample_keeps_all_failed_answers():
+    rows = [{"id": n, "correct": float(n % 10 != 0)} for n in range(68)]
+    chosen = human.sample(rows)
+    assert len({row["id"] for row in chosen}) == human.SAMPLE_SIZE
+    assert sum(not row["correct"] for row in chosen) == 7
+    assert chosen == human.sample(rows)
 
 
 def test_human_grading(tmp_path, monkeypatch):

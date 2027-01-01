@@ -1,23 +1,35 @@
 """Judge가 사람과 같은 판정을 하는지 확인한다.
 
-사용법: python -m eval.human export <run>   채점표 eval/human/<run>.csv를 만든다. Judge 판정은 넣지 않는다.
+사용법: python -m eval.human export <run>   답 20개를 골라 채점표 eval/human/<run>.csv를 만든다. Judge 판정은 넣지 않는다.
         (human_pass 칸에 맞으면 1, 틀리면 0을 직접 적는다)
         python -m eval.human align <run>    일치율과 Cohen's kappa를 계산한다.
 """
 import csv
 import json
+import random
 import sys
 
 from app.jsonl import read_jsonl
 from eval.runs import EVAL_DIR, RUNS
 
 HUMAN = EVAL_DIR / "human"
+SAMPLE_SIZE = 20
 
 
 def judged_rows(name: str) -> list[dict]:
     """Judge가 채점한 문항. 거절한 답은 코드가 판정하므로 뺀다."""
     return [row for row in read_jsonl(RUNS / name / "results.jsonl")
             if "judge_votes" in row and row["correct"] is not None]
+
+
+def sample(rows: list[dict]) -> list[dict]:
+    """Judge가 틀렸다고 한 답은 적어서 전부 넣고, 나머지는 맞다고 한 답에서 무작위로 채운다."""
+    failed = [row for row in rows if not row["correct"]][:SAMPLE_SIZE]
+    passed = [row for row in rows if row["correct"]]
+    picker = random.Random(0)   # 다시 만들어도 같은 문항이 나오게 한다
+    chosen = failed + picker.sample(passed, min(len(passed), SAMPLE_SIZE - len(failed)))
+    picker.shuffle(chosen)      # 순서를 보고 판정을 짐작하지 못하게 한다
+    return chosen
 
 
 def as_text(value: str) -> str:
@@ -33,7 +45,7 @@ def export(name: str):
     with path.open("w", encoding="utf-8-sig", newline="") as f:   # BOM이 없으면 엑셀에서 한글이 깨진다
         writer = csv.writer(f)
         writer.writerow(["id", "question", "must_include", "answer", "cited", "human_pass", "memo"])
-        for row in judged_rows(name):
+        for row in sample(judged_rows(name)):
             texts = (row["question"], " / ".join(row["must_include"]), row["answer"], " / ".join(row["cited"]))
             writer.writerow([row["id"], *map(as_text, texts), "", ""])
     print(f"-> {path}")
