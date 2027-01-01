@@ -527,10 +527,10 @@ def test_compare_counts_changed_questions(tmp_path, monkeypatch):
 
 def test_human_sample_keeps_all_failed_answers():
     rows = [{"id": n, "correct": float(n % 10 != 0)} for n in range(68)]
-    chosen = human.sample(rows)
-    assert len({row["id"] for row in chosen}) == human.SAMPLE_SIZE
+    chosen = human.sample(rows, 20)
+    assert len({row["id"] for row in chosen}) == 20
     assert sum(not row["correct"] for row in chosen) == 7
-    assert chosen == human.sample(rows)
+    assert chosen == human.sample(rows, 20)
 
 
 def test_human_grading(tmp_path, monkeypatch):
@@ -538,17 +538,23 @@ def test_human_grading(tmp_path, monkeypatch):
     monkeypatch.setattr(human, "HUMAN", tmp_path)
     row = {"question": "q", "must_include": ["f"], "answer": "- 2년 10개월", "cited": ["병역법"], "judge_votes": [{}]}
     write_jsonl(tmp_path / "r" / "results.jsonl", [
-        {**row, "id": "a", "correct": 1.0}, {**row, "id": "b", "correct": 0.0},
+        {**row, "id": "a", "correct": 1.0}, {**row, "id": "b", "correct": 0.0}, {**row, "id": "c", "correct": 1.0},
         {"id": "refused", "correct": 0.0}, {"id": "failed", "error": "timeout"}])
-    human.export("r")
+    human.export("r", "2")
     sheet = tmp_path / "r.csv"
     assert ",'- 2년 10개월," in sheet.read_text(encoding="utf-8-sig")   # 엑셀이 수식으로 읽지 않는다
     sheet.write_text(sheet.read_text(encoding="utf-8-sig").replace(",,", ",1,"), encoding="utf-8-sig")
-    with pytest.raises(SystemExit):   # 채점한 파일을 덮어쓰지 않는다
-        human.export("r")
+    human.export("r", "5")   # 채점한 줄은 그대로 두고 남은 답만 더한다
+    assert sorted((r["id"], r["human_pass"]) for r in human.read_sheet("r"))[1] == ("b", "1")
+    assert [r["human_pass"] for r in human.read_sheet("r")] == ["1", "1", ""]
     human.align("r")
-    result = json.loads((tmp_path / "r.alignment.json").read_text(encoding="utf-8"))
+    result = json.loads((tmp_path / "alignment.json").read_text(encoding="utf-8"))
     assert result["n"] == 2 and result["agreement"] == 0.5 and result["disagreements"] == ["b"]
+
+
+def test_confidence_interval():
+    assert human.confidence_interval(18, 19) == pytest.approx([0.74, 0.999], abs=0.002)
+    assert human.confidence_interval(20, 20) == pytest.approx([0.832, 1.0], abs=0.002)
 
 
 def test_kappa():
