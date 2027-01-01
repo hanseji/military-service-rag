@@ -110,7 +110,7 @@ flowchart LR
 
 장애가 나면 질문 바꾸기와 다시 고르기는 건너뛰고, 임베딩은 BM25 검색으로, 답변은 `FALLBACK_MODEL`로 정한 예비 모델로 바꿉니다. 답변을 만들 수 없으면 찾은 조문만 보여 줍니다. 평가할 때는 바꾸지 않고 오류로 기록합니다.
 
-요청마다 점수, 거절 이유, 지연시간, 토큰을 기록하고 `python -m app.trace_report`로 날짜별로 집계합니다. API 비용은 `python -m app.usage`로 봅니다.
+요청마다 점수, 거절 이유, 지연시간, 토큰을 기록하고 `python -m app.trace_report`로 날짜별로 집계합니다. API 비용은 `python -m app.usage`로 봅니다. 캐시 할인은 실제 지출에만 넣고, 평가 결과의 비용은 정가로 계산해 run끼리 같은 조건으로 비교합니다.
 
 ## Part B. Eval Harness
 

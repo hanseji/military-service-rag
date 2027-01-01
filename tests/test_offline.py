@@ -17,6 +17,7 @@ from eval import compare, gate, human, judge, judge_test, metrics, retrieval, ru
 
 QUESTION = "산업기능요원 의무복무기간은?"
 ANSWERED = {"status": "answered", "answer": "2년 10개월 [1]", "citations": [1]}
+API_USAGE = NS(prompt_tokens=10, completion_tokens=5, prompt_tokens_details=NS(cached_tokens=4))
 FAKE_USAGE = {"model": "gpt-6-luna", "llm_latency_s": 0.1, "input_tokens": 1_000_000, "output_tokens": 0}
 
 
@@ -314,20 +315,21 @@ def test_temperature_is_sent_only_without_reasoning(reasoning_effort, sent):
 
 def test_model_outage_uses_fallback_model(monkeypatch):
     async def reply(**request):
-        return NS(model=request["model"], usage=NS(prompt_tokens=10, completion_tokens=5),
+        return NS(model=request["model"], usage=API_USAGE,
                   choices=[NS(message=NS(content="{}"))])
     use_answer_models(monkeypatch, async_outage, reply)
     _, used = asyncio.run(llm.achat([]))
     assert used["model"] == "backup" and used["fallback"] is True
     [logged] = read_jsonl(config.USAGE_FILE)
-    assert (logged["purpose"], logged["model"], logged["input_tokens"]) == ("answer", "backup", 10)
+    assert (logged["purpose"], logged["model"]) == ("answer", "backup")
+    assert (logged["input_tokens"], logged["cached_tokens"]) == (10, 4)
 
 
 def test_stream_uses_fallback_model_and_reads_usage_chunk(monkeypatch):
     async def reply(**request):
         async def chunks():
             yield NS(choices=[NS(delta=NS(content="2년"))], usage=None)
-            yield NS(choices=[], model=request["model"], usage=NS(prompt_tokens=10, completion_tokens=5))
+            yield NS(choices=[], model=request["model"], usage=API_USAGE)
         return chunks()
     use_answer_models(monkeypatch, async_outage, reply)
     text, used = collect(llm.achat_stream([]))
@@ -378,6 +380,12 @@ def test_cost_uses_price_of_each_model_and_adds_vat():
     assert usage.cost("gpt-6-luna", 1_000_000, 1_000_000) == pytest.approx((141 + 708) * 1.1)
     assert usage.cost("gpt-6.1-terra-2026-10-01", 1_000_000, 0) == pytest.approx(1417 * 1.1)
     assert usage.cost("모르는 모델", 10, 10) is None
+
+
+def test_spending_discounts_cached_tokens_but_eval_cost_does_not():
+    row = {"model": "gpt-6-luna", "input_tokens": 1_000_000, "output_tokens": 0}
+    assert usage.total_cost([row]) == pytest.approx(141 * 1.1)
+    assert usage.total_cost([row | {"cached_tokens": 1_000_000}]) == pytest.approx(14 * 1.1)
 
 
 # ---- 문항 ----

@@ -71,7 +71,9 @@ def _request(messages: list[dict], reasoning_effort: str, schema: dict | None) -
 
 
 def _record(purpose: str, model: str, usage, started: float) -> dict:
-    record_usage(purpose, model, usage.prompt_tokens, usage.completion_tokens)
+    details = usage.prompt_tokens_details
+    record_usage(purpose, model, usage.prompt_tokens, usage.completion_tokens,
+                 (details and details.cached_tokens) or 0)
     return {"model": model, "llm_latency_s": round(time.time() - started, 2),
             "input_tokens": usage.prompt_tokens, "output_tokens": usage.completion_tokens}
 
