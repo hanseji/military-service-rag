@@ -1,11 +1,10 @@
 {
-  "n": 20,
-  "agreement": 0.9,
-  "cohen_kappa": 0.687,
+  "n": 19,
+  "agreement": 0.947,
+  "cohen_kappa": 0.826,
   "human_pass_judge_fail": 1,
-  "human_fail_judge_pass": 1,
+  "human_fail_judge_pass": 0,
   "disagreements": [
-    "s085",
     "s023"
   ]
 }
