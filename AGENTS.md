@@ -17,6 +17,7 @@ python -m app.ingest                       # 색인 만들기
 uvicorn app.main:app                       # API 서버
 python -m eval.retrieval                   # 검색만 평가
 python -m eval.run --name <run>            # 답변까지 평가
+python -m eval.judge_test --name <run>     # Judge 시험. JUDGE_VERSION을 올리면 다시 한다
 ```
 
 나머지 명령은 각 파일 맨 위에 사용법이 있다.

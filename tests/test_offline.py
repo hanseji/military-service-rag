@@ -13,7 +13,7 @@ from fastapi.testclient import TestClient
 
 from app import chunking, config, corpus, index, llm, main, rag, trace_report, usage
 from app.jsonl import read_jsonl, write_jsonl
-from eval import compare, gate, human, judge, metrics, retrieval, run, runs
+from eval import compare, gate, human, judge, judge_test, metrics, retrieval, run, runs
 
 QUESTION = "산업기능요원 의무복무기간은?"
 ANSWERED = {"status": "answered", "answer": "2년 10개월 [1]", "citations": [1]}
@@ -473,6 +473,30 @@ def test_stopped_eval_run_continues_with_remaining_items(eval_run, monkeypatch):
     assert len(calls) == 5            # 첫 문항은 다시 부르지 않는다
     summary = runs.load_summary("t")
     assert summary["metrics"]["n"] == 3 and not runs.why_not_comparable([summary])
+
+
+def test_judge_cases_are_balanced():
+    cases = read_jsonl(judge_test.CASES)
+    questions = {item["id"] for item in read_jsonl(judge_test.QUESTIONS)}
+    assert {c["question_id"] for c in cases} <= questions
+    assert len({c["question_id"] for c in cases[:20]}) == 20      # 사람이 채점할 문항은 질문이 겹치지 않는다
+    assert [sum(c["is_correct"] for c in part) for part in (cases[:20], cases[20:])] == [10, 10]
+
+
+def test_judge_test_counts_missed_wrong_answers(monkeypatch, tmp_path):
+    def always_pass(messages, schema, judge):
+        if "claims" in schema["properties"]:
+            return json.dumps({"claims": [{"claim": "c", "evidence": "", "supported": True}]}), {}
+        facts = [{"number": n, "evidence": "", "covered": True} for n in range(1, 6)]
+        return json.dumps({"facts": facts, "contradiction_detail": "", "contradiction": False}), {}
+    monkeypatch.setattr(judge, "chat", always_pass)
+    for module in (judge_test, runs):
+        monkeypatch.setattr(module, "RUNS", tmp_path)
+    monkeypatch.setattr("sys.argv", ["judge_test", "--name", "j"])
+    judge_test.main()
+    scores = runs.load_summary("j")
+    assert scores["right_answers_passed"] == 1 and scores["wrong_answers_caught"] == 0
+    assert scores["wrong_answers_ungrounded"] == 0 and len(scores["misjudged"]) == 20
 
 
 def test_gate_tolerates_judge_noise_but_blocks_regression(monkeypatch):
