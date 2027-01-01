@@ -8,7 +8,7 @@
 {"id": "q08", "type": "fact", "question": "병역지정업체가 임금을 얼마나 체불하면 산업기능요원이 다른 업체로 옮길 수 있나요?", "answerable": true, "gold_articles": ["decree-85"], "must_include": ["통틀어 3개월 이상 임금 체불"]}
 {"id": "q09", "type": "fact", "question": "병역법 제40조에 따르면 산업기능요원이 무단결근을 통틀어 며칠 이상 했을 때 병역지정업체의 장이 병무청에 통보해야 하나요? 통보 기한도 알려주세요.", "answerable": true, "gold_articles": ["act-40"], "must_include": ["통틀어 8일 이상", "14일 이내"]}
 {"id": "q10", "type": "fact", "question": "병역판정검사에서 신체등급 5급을 받으면 어떤 병역처분을 받나요?", "answerable": true, "gold_articles": ["act-14"], "must_include": ["전시근로역"]}
-{"id": "q11", "type": "fact", "question": "신체등급 7급 판정을 받으면 어떻게 되나요?", "answerable": true, "gold_articles": ["act-14"], "must_include": ["재신체검사를 받는다"]}
+{"id": "q11", "type": "fact", "question": "신체등급 7급 판정을 받으면 어떻게 되나요?", "answerable": true, "gold_articles": ["act-14", "act-12", "decree-17"], "must_include": ["재신체검사를 받는다"]}
 {"id": "q12", "type": "fact", "question": "국외여행을 하려면 병무청장의 허가를 받아야 하는 병역의무자는 누구인가요?", "answerable": true, "gold_articles": ["act-70"], "must_include": ["25세 이상인 병역준비역, 보충역 또는 대체역으로서 소집되지 아니한 사람", "승선근무예비역, 보충역 또는 대체복무요원으로 복무 중인 사람"]}
 {"id": "q13", "type": "fact", "question": "국외여행 허가를 받은 사람이 허가기간 안에 귀국하기 어려우면 언제까지 연장허가를 받아야 하나요?", "answerable": true, "gold_articles": ["act-70"], "must_include": ["기간만료 15일 전까지"]}
 {"id": "q14", "type": "fact", "question": "병(兵)의 병역의무는 몇 세까지인가요?", "answerable": true, "gold_articles": ["act-72"], "must_include": ["40세"]}

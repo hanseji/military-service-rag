@@ -1,6 +1,6 @@
 {"id": "e01", "type": "colloquial", "question": "산기요 보충역이면 몇년함?", "answerable": true, "gold_articles": ["act-39"], "must_include": ["2년 2개월"], "note": "줄임말과 반말. 법 제39조 제1항 제2호 단서."}
 {"id": "e02", "type": "colloquial", "question": "산업기능요언 무단결근 8일 하면 어떻게돼요", "answerable": true, "gold_articles": ["act-40", "act-41"], "must_include": ["편입이 취소된다"], "note": "오타(요언). 8일 이상은 제40조 제3호이고, 제41조 제1항 제4호로 편입취소."}
-{"id": "e03", "type": "colloquial", "question": "신검 5급 나오면 군대 감?", "answerable": true, "gold_articles": ["act-14"], "must_include": ["전시근로역"], "note": "신검 = 병역판정검사. 법 제14조 제1항 제2호."}
+{"id": "e03", "type": "colloquial", "question": "신검 5급 나오면 군대 감?", "answerable": true, "gold_articles": ["act-14", "act-12"], "must_include": ["전시근로역", "현역이나 보충역으로는 복무하지 않는다"], "note": "신검 = 병역판정검사. 법 제14조 제1항 제2호, 제12조 제1항 제2호."}
 {"id": "e04", "type": "article_ref", "question": "병역법 제39조 제1항 내용 알려줘", "answerable": true, "gold_articles": ["act-39"], "must_include": ["전문연구요원은 3년", "산업기능요원은 2년 10개월", "보충역에서 편입된 산업기능요원은 2년 2개월"], "note": "조문 번호로 직접 질문."}
 {"id": "e05", "type": "article_ref", "question": "시행령 85조에서 전직 횟수 제한이 몇 번이야?", "answerable": true, "gold_articles": ["decree-85"], "must_include": ["2회"], "note": "제85조 제3항 후단. 제1호 나목(6개월 경과) 전직에 한해 2회."}
 {"id": "e06", "type": "article_ref", "question": "병역법 제500조는 무슨 내용이야?", "answerable": false, "gold_articles": [], "must_include": [], "note": "존재하지 않는 조문. 비슷한 번호의 조문으로 답을 지어내면 안 됨."}

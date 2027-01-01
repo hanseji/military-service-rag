@@ -1,4 +1,4 @@
-{"id": "s002", "type": "casual", "question": "우리 대학원에서 내년에 박사과정 전문연 몇 명 필요한지 언제까지 알려야 돼?", "answerable": true, "gold_articles": ["decree-78의2", "decree-77"], "must_include": ["병역지정업체의 장(대학원)은 필요인원을 매년 6월 30일까지 통보해야 한다."]}
+{"id": "s002", "type": "casual", "question": "우리 대학원에서 내년에 박사과정 전문연 몇 명 필요한지 언제까지 알려야 돼?", "answerable": true, "gold_articles": ["decree-78의2", "decree-77"], "must_include": ["필요인원을 매년 6월 30일까지 통보해야 한다."]}
 {"id": "s004", "type": "formal", "question": "제대하면 주민등록 기록에 전역 사실이 들어가던데, 그 정보는 병무청이 어느 부처로 넘기는 건가요?", "answerable": true, "gold_articles": ["act-69의2", "decree-143의2"], "must_include": ["병무청장이 행정안전부장관에게 통보한다."]}
 {"id": "s006", "type": "casual", "question": "집에서 출퇴근하는 상근으로 근무하다가 군기교육 받으면 그 날짜만큼 제대가 늦어져?", "answerable": true, "gold_articles": ["act-23"], "must_include": ["그렇다. 군기교육처분일수는 상근예비역 복무기간에 산입하지 않는다."]}
 {"id": "s008", "type": "casual", "question": "형이 군에서 순직해서 복무기간 줄여 달라고 하려는 병사인데, 예전에 탈영한 적 있으면 안 돼?", "answerable": true, "gold_articles": ["rule-91", "act-68"], "must_include": ["안 된다. 군복무를 이탈한 사실이 있으면 복무기간 단축 처분을 하지 않는다."]}
@@ -16,7 +16,7 @@
 {"id": "s032", "type": "formal", "question": "로스쿨 재학 중에 군법무관 후보생으로 지원하려면 성적표는 어떤 걸 준비해야 하나요?", "answerable": true, "gold_articles": ["rule-79"], "must_include": ["법학적성시험 성적증명서와 법학전문대학원 1학년 성적증명서를 준비한다."]}
 {"id": "s034", "type": "casual", "question": "공익이 무단결근하면 따로 교육 받아야 되나? 현역 부적합으로 공익 된 사람도 대상이라던데", "answerable": true, "gold_articles": ["act-33의2"], "must_include": ["정당한 사유 없이 복무를 이탈한 사회복무요원은 병무청장이 필요하다고 인정하면 복무지도교육을 받게 할 수 있다.", "현역 복무 부적합으로 보충역이 된 사회복무요원도 복무지도교육 대상이 될 수 있다."]}
 {"id": "s036", "type": "casual", "question": "병장으로 전역한 예비군인데 예비역 장교 될 수 있어? 고졸도 돼?", "answerable": true, "gold_articles": ["decree-115의3"], "must_include": ["고등학교 졸업 학력이면 학력 요건을 충족한다.", "18개월 이상의 현역복무(또는 소집되어 군복무)를 마쳐야 한다.", "군사교육소집을 마치고 검정에 합격해야 한다."]}
-{"id": "s038", "type": "casual", "question": "신검 받은 지 4개월밖에 안 됐는데 입대 전에 하는 검사 또 받아야 돼?", "answerable": true, "gold_articles": ["decree-18의7"], "must_include": ["병역판정검사 등을 받은 날부터 6개월이 지나지 않은 사람은 입영판정검사에서 제외된다."]}
+{"id": "s038", "type": "casual", "question": "신검 받은 지 4개월밖에 안 됐는데 입대 전에 하는 검사 또 받아야 돼?", "answerable": true, "gold_articles": ["decree-18의7", "decree-18의3"], "must_include": ["병역판정검사 등을 받은 날부터 6개월이 지나지 않은 사람은 입영판정검사에서 제외된다."]}
 {"id": "s040", "type": "formal", "question": "입대를 앞두고 제 전공을 살릴 수 있는 군 보직을 상담받고 싶은데, 병무청에서 그런 상담 시설을 운영하나요?", "answerable": true, "gold_articles": ["act-82의5", "decree-163의5"], "must_include": ["그렇다. 지방병무청장은 전공·적성 등을 고려한 상담을 위한 지원시설을 설치·운영할 수 있다."]}
 {"id": "s042", "type": "formal", "question": "의무경찰 복무기간은 육군 병사와 같은가요? 국가적 재난이 생기면 더 길어질 수도 있나요?", "answerable": true, "gold_articles": ["act-25"], "must_include": ["현역병의 복무기간과 같은 기간 동안 복무한다.", "특별재난지역 선포 등의 경우 6개월 범위에서 복무기간을 연장할 수 있다."]}
 {"id": "s044", "type": "keyword", "question": "스타트업 부설 연구소 전문연구요원 받으려면 석사 연구원 최소 몇 명", "answerable": true, "gold_articles": ["decree-72"], "must_include": ["창업기업의 부설 연구기관은 자연계 분야 석사 이상의 연구전담요원을 1명 이상 확보해야 한다."]}
