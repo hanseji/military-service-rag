@@ -84,6 +84,12 @@ class Index:
             order = np.argsort(-(1 / (RRF_K + ranks(similarity)) + keyword_part))
         return [(self.chunks[i], float(similarity[i])) for i in order[:k]]
 
+    def top_hits_agree(self, query: str) -> bool:
+        """임베딩과 BM25가 같은 청크를 1위로 꼽는지. 그러면 그 조문이 정답일 가능성이 높다."""
+        similarity = self.embeddings @ embed([query])[0]
+        keyword = self.bm25.scores(tokenize(query))
+        return bool(keyword.max() > 0 and keyword.argmax() == similarity.argmax())
+
     def keyword_search(self, query: str, k: int) -> list[tuple[Chunk, float]]:
         """임베딩 API 없이 BM25로만 찾는다. 점수도 BM25라 MIN_SCORE와 비교할 수 없다."""
         scores = self.bm25.scores(tokenize(query))

@@ -249,10 +249,25 @@ def rank_then_answer(ranking: list[int]):
 def test_rerank_moves_chosen_articles_first(service, monkeypatch):
     before = [chunk.id for chunk, _ in service.index.search(QUESTION, 20, "dense")]
     service.rerank_candidates = 20
+    monkeypatch.setattr(service.index, "top_hits_agree", lambda text: False)
     monkeypatch.setattr(rag, "chat", rank_then_answer([7, 99, 2, 7]))   # 없는 번호와 중복은 무시한다
     out = service.answer(QUESTION, top_k=3)
     assert [r["chunk_id"] for r in out["retrieved"]] == [before[6], before[1], before[0]]
     assert out["citations"][0]["label"] == out["retrieved"][0]["label"]   # 답변 모델이 본 [1]도 바뀐 순서를 따른다
+
+
+def test_easy_question_skips_rerank(service, monkeypatch):
+    service.rerank_candidates = 20
+    monkeypatch.setattr(service.index, "top_hits_agree", lambda text: True)
+    monkeypatch.setattr(rag, "chat", fake_chat(ANSWERED))
+    out = service.answer(QUESTION, top_k=3)
+    assert out["usage"]["llm_calls"] == 1 and len(out["retrieved"]) == 3
+
+
+def test_top_hits_agree_compares_both_searches(service):
+    text = service.index.chunks[100].text
+    assert service.index.top_hits_agree(text)            # 조문을 그대로 물으면 둘 다 그 조문을 1위로 꼽는다
+    assert not service.index.top_hits_agree("zzz qqq")   # 겹치는 단어가 없으면 쉬운 질문이 아니다
 
 
 @pytest.mark.parametrize("broken", [async_outage, fake_achat("not json")])
@@ -261,6 +276,7 @@ def test_failed_rerank_keeps_search_order(service, monkeypatch, broken):
         return await (broken if schema is rag.RANKING_SCHEMA else fake_achat(ANSWERED))()
     before = [chunk.id for chunk, _ in service.index.search(QUESTION, 5, "dense")]
     service.rerank_candidates = 20
+    monkeypatch.setattr(service.index, "top_hits_agree", lambda text: False)
     monkeypatch.setattr(rag, "achat", chat)
     out = asyncio.run(service.aanswer(QUESTION, top_k=5))
     assert [r["chunk_id"] for r in out["retrieved"]] == before

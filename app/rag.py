@@ -23,7 +23,7 @@ from app.llm import achat, achat_stream, chat
 
 PROMPT_VERSION = "v1"
 REWRITE_VERSION = "v1"
-RERANK_VERSION = "v1"
+RERANK_VERSION = "v2"   # v1은 모든 질문의 순위를 다시 매겼다
 MAX_ATTEMPTS = 2  # 형식 오류 시 한 번 재시도
 # 스트림을 읽는 도중 끊기면 openai 패키지가 감싸지 않은 httpx 오류가 그대로 올라온다.
 API_ERRORS = (openai.APIError, httpx.HTTPError)
@@ -140,7 +140,7 @@ class RAG:
                 "prompt_version": PROMPT_VERSION, "reasoning_effort": config.REASONING_EFFORT}
 
     def _search(self, question: str, search_text: str, top_k: int, keyword_fallback: bool = True):
-        """(찾은 조문, 기본 응답인 거절)을 만든다. 순위를 다시 매긴다면 그 후보까지 찾는다."""
+        """(찾은 조문, 기본 응답인 거절)을 만든다. 순위를 다시 매겨야 할 때만 조문을 top_k개보다 많이 돌려준다."""
         count, fallbacks = max(top_k, self.rerank_candidates), []
         try:
             hits = self.index.search(search_text, count, self.search_mode)
@@ -157,6 +157,9 @@ class RAG:
                   "reason": "low_retrieval_score", "fallbacks": fallbacks}
         if hits and not fallbacks and best_score < self.min_score:
             hits = []
+        # 두 검색이 같은 조문을 1위로 꼽은 쉬운 질문은 순위를 다시 매기지 않아 비용과 시간을 줄인다
+        if len(hits) > top_k and not fallbacks and self.index.top_hits_agree(search_text):
+            hits = hits[:top_k]
         return hits, result
 
     def retrieve(self, question: str, top_k: int):
@@ -170,7 +173,7 @@ class RAG:
             usages.append(usage)
             search_text = _join_query(question, raw)
         hits, result = self._search(question, search_text, top_k, keyword_fallback=False)
-        if hits and self.rerank_candidates:
+        if len(hits) > top_k:
             raw, usage = chat(self._messages(RERANK, question, hits), schema=RANKING_SCHEMA)
             usages.append(usage)
             hits = _reorder(hits, raw)[:top_k]
@@ -189,7 +192,7 @@ class RAG:
                 skipped.append("original_question")
         # 검색은 동기 코드라 스레드로 넘겨 다른 요청을 막지 않게 한다
         hits, result = await asyncio.to_thread(self._search, question, search_text, top_k)
-        if hits and self.rerank_candidates:
+        if len(hits) > top_k:
             try:
                 raw, usage = await achat(self._messages(RERANK, question, hits), schema=RANKING_SCHEMA)
                 usages.append(usage)
