@@ -550,16 +550,17 @@ def test_judge_test_counts_missed_wrong_answers(monkeypatch, tmp_path):
 
 
 def test_gate_tolerates_judge_noise_but_blocks_regression(monkeypatch):
-    def summary(correctness, n=100, errors=0, judge_model="terra"):
+    def summary(correctness, n=100, errors=0, judge_model="terra", cost=100):
         conditions = dict.fromkeys(("data_sha256", "corpus_sha256", "judge_version",
                                     "judge_reasoning_effort", "judge_repeats"), "same")
-        scores = {**dict.fromkeys(gate.TOLERANCES, 1.0), "n": n, "errors": errors, "answer_correctness": correctness}
+        scores = {**dict.fromkeys(gate.TOLERANCES, 1.0), "n": n, "errors": errors, "answer_correctness": correctness,
+                  "answer_cost_krw": cost}
         return {"run": {**conditions, "judge_model": judge_model}, "metrics": scores}
     summaries = {"base": summary(0.90), "noise": summary(0.84), "worse": summary(0.82), "partial": summary(0.90, n=3),
-                 "errors": summary(0.90, errors=1), "other_judge": summary(0.90, judge_model="luna")}
+                 "errors": summary(0.90, errors=1), "costly": summary(0.95, cost=130), "other_judge": summary(0.90, judge_model="luna")}
     monkeypatch.setattr(gate, "load_summary", summaries.get)
     results = {name: gate.main("base", name) for name in summaries}
-    assert results == {"base": 0, "noise": 0, "worse": 1, "partial": 1, "errors": 1, "other_judge": 1}
+    assert results == {"base": 0, "noise": 0, "worse": 1, "partial": 1, "errors": 1, "costly": 1, "other_judge": 1}
 
 
 def test_compare_marks_direction():

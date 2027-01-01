@@ -20,6 +20,7 @@ TOLERANCES = {
     "invalid_output": 0,
     "judge_errors": 0,
 }
+COST_LIMIT = 1.2   # 답변 비용이 기준의 몇 배를 넘으면 막는지. 시간은 실행 환경에 따라 달라 막는 기준으로 쓰지 않는다.
 
 
 def main(base_name: str, new_name: str) -> int:
@@ -39,6 +40,10 @@ def main(base_name: str, new_name: str) -> int:
         if drop is None or drop > tolerance:
             failed.append(metric)
         print(f"{'FAIL' if metric in failed else 'ok':4}  {metric:20} {base[metric]} -> {new[metric]}  (허용 {tolerance})")
+    cost_ratio = new["answer_cost_krw"] / base["answer_cost_krw"]
+    if cost_ratio > COST_LIMIT:
+        failed.append("answer_cost_krw")
+    print(f"답변 비용: 기준의 {cost_ratio:.2f}배 (허용 {COST_LIMIT}배)")
     print(f"나빠진 지표: {', '.join(failed)}" if failed else "통과")
     return 1 if failed else 0
 
