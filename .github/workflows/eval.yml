@@ -7,52 +7,58 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   offline:
     runs-on: ubuntu-latest
+    outputs:
+      needs_eval: ${{ steps.changed.outputs.needs_eval }}
     steps:
       - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }   # 기준 브랜치와 비교하려면 전체 기록이 필요하다
       - uses: actions/setup-python@v5
         with: { python-version: "3.12", cache: pip }
       - run: pip install -r requirements.txt pytest
       - run: pytest -q
+      - id: changed
+        if: github.event_name == 'pull_request'
+        run: |
+          git diff --quiet "origin/$GITHUB_BASE_REF...HEAD" -- \
+            app data/processed 'eval/*.py' eval/dev.jsonl eval/edge.jsonl requirements.txt \
+            || echo "needs_eval=true" >> "$GITHUB_OUTPUT"
 
   eval:
     needs: offline
-    permissions: { contents: read, pull-requests: read }   # paths-filter가 PR의 변경 파일을 읽는다
-    if: github.event_name == 'pull_request'
+    if: needs.offline.outputs.needs_eval == 'true'
     runs-on: ubuntu-latest
-    env:
-      LLM_BASE_URL: ${{ secrets.LLM_BASE_URL }}
-      LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
-      LLM_MODEL: ${{ vars.LLM_MODEL }}
-      EMBED_BASE_URL: ${{ secrets.EMBED_BASE_URL }}
-      EMBED_API_KEY: ${{ secrets.EMBED_API_KEY }}
-      EMBED_MODEL: ${{ vars.EMBED_MODEL }}
-      JUDGE_BASE_URL: ${{ secrets.JUDGE_BASE_URL }}   # 엘리스는 모델마다 주소가 다르다
-      JUDGE_API_KEY: ${{ secrets.JUDGE_API_KEY }}
-      JUDGE_MODEL: ${{ vars.JUDGE_MODEL }}
     steps:
       - uses: actions/checkout@v4
-      - uses: dorny/paths-filter@v3
-        id: changed
-        with:
-          filters: |
-            rag: ['app/**', 'data/processed/**', 'eval/*.py', 'eval/dev.jsonl', 'eval/edge.jsonl', 'requirements.txt']
-      - if: steps.changed.outputs.rag == 'true'
-        name: 기준 run 확인 (없으면 돈을 쓰기 전에 멈춘다)
+      - name: 기준 run 확인 (없으면 돈을 쓰기 전에 멈춘다)
         run: test -f eval/runs/baseline/summary.json && test -f eval/runs/baseline-edge/summary.json
-      - if: steps.changed.outputs.rag == 'true'
-        uses: actions/setup-python@v5
+      - uses: actions/setup-python@v5
         with: { python-version: "3.12", cache: pip }
-      - if: steps.changed.outputs.rag == 'true'
+      - run: pip install -r requirements.txt
+      - name: 채점
+        env:   # API 키는 모델을 부르는 이 단계에만 준다
+          LLM_BASE_URL: ${{ secrets.LLM_BASE_URL }}
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_MODEL: ${{ vars.LLM_MODEL }}
+          EMBED_BASE_URL: ${{ secrets.EMBED_BASE_URL }}
+          EMBED_API_KEY: ${{ secrets.EMBED_API_KEY }}
+          EMBED_MODEL: ${{ vars.EMBED_MODEL }}
+          JUDGE_BASE_URL: ${{ secrets.JUDGE_BASE_URL }}
+          JUDGE_API_KEY: ${{ secrets.JUDGE_API_KEY }}
+          JUDGE_MODEL: ${{ vars.JUDGE_MODEL }}
         run: |
-          pip install -r requirements.txt
           python -m app.ingest --strategy article
           python -m eval.run --name pr --judge-repeats 3
           python -m eval.run --name pr-edge --data eval/edge.jsonl --judge-repeats 3
+      - name: 기준 run과 비교
+        run: |
           python -m eval.gate baseline pr
           python -m eval.gate baseline-edge pr-edge
-      - if: always() && steps.changed.outputs.rag == 'true'
+      - if: always()
         uses: actions/upload-artifact@v4
         with: { name: eval-report, path: eval/runs/pr*/ }
