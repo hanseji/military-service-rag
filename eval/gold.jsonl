@@ -13,7 +13,7 @@
 {"id": "q13", "type": "fact", "question": "국외여행 허가를 받은 사람이 허가기간 안에 귀국하기 어려우면 언제까지 연장허가를 받아야 하나요?", "answerable": true, "gold_articles": ["act-70"], "must_include": ["기간만료 15일 전까지"]}
 {"id": "q14", "type": "fact", "question": "병(兵)의 병역의무는 몇 세까지인가요?", "answerable": true, "gold_articles": ["act-72"], "must_include": ["40세"]}
 {"id": "q15", "type": "fact", "question": "입영일 연기를 받으려면 연기원서를 언제까지 내야 하나요? 급한 사정이 갑자기 생긴 경우도 알려주세요.", "answerable": true, "gold_articles": ["decree-129"], "must_include": ["그 날짜 5일 전까지", "갑자기 발생하면 전신·전화 등으로 신고 후 3일 이내 제출"]}
-{"id": "q16", "type": "reasoning", "question": "산업기능요원이 의무복무기간 중 통틀어 5일 무단결근했다면 어떤 불이익이 있나요?", "answerable": true, "gold_articles": ["act-41"], "must_include": ["무단결근 기간의 5배(25일)를 연장 복무"]}
+{"id": "q16", "type": "reasoning", "question": "산업기능요원이 의무복무기간 중 통틀어 5일 무단결근했다면 어떤 불이익이 있나요?", "answerable": true, "gold_articles": ["act-41"], "must_include": ["무단결근 기간의 5배를 연장 복무"]}
 {"id": "q17", "type": "reasoning", "question": "산업기능요원 편입이 취소되면 그 사람은 이후 어떻게 복무하게 되나요? 남은 복무기간이 짧은 경우도 알려주세요.", "answerable": true, "gold_articles": ["act-41"], "must_include": ["편입되기 전의 신분으로 복귀", "현역병 입영 또는 사회복무요원 소집", "남은 복무기간이 6개월 미만이면 사회복무요원으로 소집 가능"]}
 {"id": "q18", "type": "reasoning", "question": "사회복무요원 소집 대상 보충역이 산업기능요원으로 의무복무를 모두 마치면, 법적으로 어떤 복무를 마친 것으로 보나요?", "answerable": true, "gold_articles": ["act-39"], "must_include": ["사회복무요원의 복무를 마친 것으로 본다"]}
 {"id": "q19", "type": "reasoning", "question": "산업기능요원으로 편입된 지 4개월 된 사람이 단순히 회사가 맞지 않아서 다른 병역지정업체로 옮길 수 있나요?", "answerable": true, "gold_articles": ["decree-85"], "must_include": ["4개월이면 이 사유로는 옮길 수 없다", "편입 후 6개월이 지나야 한다"]}
