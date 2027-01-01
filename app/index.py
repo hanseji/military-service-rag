@@ -69,16 +69,19 @@ class Index:
         self.embeddings = np.load(folder / "embeddings.npy")
         self.bm25 = BM25(read_jsonl(folder / "tokens.jsonl"))
 
+    def _scores(self, query: str) -> tuple[np.ndarray, np.ndarray]:
+        """청크마다의 (코사인 유사도, BM25 점수)."""
+        return self.embeddings @ embed([query])[0], self.bm25.scores(tokenize(query))
+
     def search(self, query: str, k: int, mode: str) -> list[tuple[Chunk, float]]:
         """mode: dense(임베딩) | hybrid(임베딩과 BM25의 순위를 RRF로 합침).
 
         점수는 어느 방식이든 코사인 유사도로 돌려준다. MIN_SCORE와 비교할 척도를 하나로 두기 위해서다.
         """
-        similarity = self.embeddings @ embed([query])[0]
+        similarity, keyword = self._scores(query)
         if mode == "dense":
             order = np.argsort(-similarity)
         else:
-            keyword = self.bm25.scores(tokenize(query))
             # 질문의 단어가 하나도 없는 문서에는 키워드 순위 점수를 주지 않는다
             keyword_part = np.where(keyword > 0, 1 / (RRF_K + ranks(keyword)), 0)
             order = np.argsort(-(1 / (RRF_K + ranks(similarity)) + keyword_part))
@@ -86,8 +89,7 @@ class Index:
 
     def top_hits_agree(self, query: str) -> bool:
         """임베딩과 BM25가 같은 청크를 1위로 꼽는지. 그러면 그 조문이 정답일 가능성이 높다."""
-        similarity = self.embeddings @ embed([query])[0]
-        keyword = self.bm25.scores(tokenize(query))
+        similarity, keyword = self._scores(query)
         return bool(keyword.max() > 0 and keyword.argmax() == similarity.argmax())
 
     def keyword_search(self, query: str, k: int) -> list[tuple[Chunk, float]]:
