@@ -10,6 +10,10 @@ on:
 permissions:
   contents: read
 
+concurrency:   # 같은 브랜치에 연달아 push하면 앞의 채점을 멈춰 비용을 아낀다
+  group: eval-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   offline:
     runs-on: ubuntu-latest
