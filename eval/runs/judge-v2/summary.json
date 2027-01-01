@@ -1,0 +1,12 @@
+{
+  "judge_model": "gpt-6.1-terra",
+  "judge_version": "v2",
+  "judge_reasoning_effort": "low",
+  "repeats": 3,
+  "right_answers_passed": 1.0,
+  "wrong_answers_caught": 1.0,
+  "agreement": 0.975,
+  "right_answers_grounded": 0.9,
+  "wrong_answers_ungrounded": 1.0,
+  "misjudged": []
+}
