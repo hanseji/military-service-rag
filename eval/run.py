@@ -51,6 +51,7 @@ def evaluate_item(rag: RAG, item: dict, top_k: int, repeats: int, articles: dict
         **{k: item[k] for k in ("id", "type", "answerable", "question", "must_include")},
         **{k: result[k] for k in ("status", "answer", "reason")},
         "rejected_answer": result.get("rejected_answer"),   # 인용이 없어 내보내지 않은 답
+        "search_text": result["search_text"],
         "retrieved": [r["label"] for r in result["retrieved"]],
         "cited": [c["label"] for c in result["citations"]],
         "forbidden": [s for s in item.get("must_not_include", []) if s in result["answer"]],
@@ -126,6 +127,8 @@ def main():
     parser.add_argument("--data", type=Path, default=DEV)
     parser.add_argument("--strategy", default=config.CHUNK_STRATEGY, choices=list(STRATEGIES))
     parser.add_argument("--search", default=config.SEARCH_MODE, choices=["dense", "hybrid"])
+    parser.add_argument("--rewrite", default=config.QUERY_REWRITE, action=argparse.BooleanOptionalAction,
+                        help="질문을 법령 용어로 바꿔 함께 검색")
     parser.add_argument("--top-k", type=int, default=config.TOP_K)
     parser.add_argument("--min-score", type=float, default=config.MIN_SCORE)
     parser.add_argument("--judge-repeats", type=int, default=1)
@@ -135,7 +138,7 @@ def main():
 
     items = read_jsonl(args.data)[:args.limit]
     articles = {a["id"]: a for a in load_articles()}
-    rag = RAG(args.strategy, args.search, args.min_score)
+    rag = RAG(args.strategy, args.search, args.min_score, args.rewrite)
     info = {
         "name": args.name, "config": rag.describe(args.top_k),
         "judge_model": config.JUDGE_MODEL, "judge_version": judge.JUDGE_VERSION,
