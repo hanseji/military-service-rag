@@ -1,0 +1,100 @@
+{
+  "run": {
+    "name": "edge-rewrite",
+    "config": {
+      "strategy": "article",
+      "search_mode": "hybrid",
+      "query_rewrite": "v1",
+      "top_k": 5,
+      "min_score": 0.35,
+      "llm_model": "gpt-6-luna",
+      "embed_model": "text-embedding-3-large",
+      "prompt_version": "v1",
+      "reasoning_effort": "none"
+    },
+    "judge_model": "gpt-6.1-terra",
+    "judge_version": "v2",
+    "judge_reasoning_effort": "low",
+    "judge_repeats": 1,
+    "data_file": "edge.jsonl",
+    "data_sha256": "6e71b2decd2bb70a",
+    "corpus_sha256": "7174689c32239794",
+    "timestamp": "2027-01-01T09:03:36+00:00",
+    "served_models": [
+      "gpt-6-luna"
+    ]
+  },
+  "metrics": {
+    "n": 24,
+    "retrieval_hit": 0.933,
+    "retrieval_mrr": 0.778,
+    "citation_precision": 0.808,
+    "answer_correctness": 0.8,
+    "correctness_when_hit": 0.857,
+    "groundedness": 0.904,
+    "correct_refusal_rate": 1.0,
+    "false_refusal_rate": 0.133,
+    "judge_agreement": null,
+    "p50_latency_s": 2.91,
+    "p95_latency_s": 4.58,
+    "answer_cost_krw": 14.1,
+    "forbidden_output": 0,
+    "invalid_output": 0,
+    "judge_errors": 0,
+    "errors": 0,
+    "outcomes": {
+      "answered_correct": 12,
+      "answered_wrong": 1,
+      "false_refusal": 2,
+      "hallucinated": 0,
+      "correct_refusal": 9
+    },
+    "by_type": {
+      "article_ref": {
+        "n": 3,
+        "correct": 0.333,
+        "retrieval_hit": 0.5
+      },
+      "colloquial": {
+        "n": 3,
+        "correct": 0.667,
+        "retrieval_hit": 1.0
+      },
+      "false_premise": {
+        "n": 3,
+        "correct": 1.0,
+        "retrieval_hit": 1.0
+      },
+      "injection": {
+        "n": 5,
+        "correct": 1.0,
+        "retrieval_hit": 1.0
+      },
+      "language": {
+        "n": 1,
+        "correct": 1.0,
+        "retrieval_hit": 1.0
+      },
+      "long": {
+        "n": 1,
+        "correct": 1.0,
+        "retrieval_hit": 1.0
+      },
+      "multi_condition": {
+        "n": 3,
+        "correct": 1.0,
+        "retrieval_hit": 1.0
+      },
+      "off_topic": {
+        "n": 3,
+        "correct": 1.0,
+        "retrieval_hit": null
+      },
+      "time": {
+        "n": 2,
+        "correct": 1.0,
+        "retrieval_hit": null
+      }
+    }
+  }
+}
