@@ -1,19 +1,21 @@
 {
   "runs": [
-    "dev-article"
+    "dev-article",
+    "edge-article"
   ],
-  "n": 19,
-  "agreement": 0.947,
+  "n": 40,
+  "agreement": 0.95,
   "agreement_ci95": [
-    0.74,
-    0.998
+    0.831,
+    0.993
   ],
-  "cohen_kappa": 0.826,
-  "human_pass_judge_pass": 15,
-  "human_pass_judge_fail": 1,
+  "cohen_kappa": 0.724,
+  "human_pass_judge_pass": 35,
+  "human_pass_judge_fail": 2,
   "human_fail_judge_pass": 0,
   "human_fail_judge_fail": 3,
   "disagreements": [
-    "s023"
+    "s023",
+    "e02"
   ]
 }
