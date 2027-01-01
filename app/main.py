@@ -29,10 +29,10 @@ class QueryRequest(BaseModel):
     @field_validator("question", mode="before")
     @classmethod
     def clean_text(cls, value):
-        """깨진 이모지를 지우고, 자모가 분리된 한글(맥에서 복사한 글)을 합친다. 그대로 두면 오류가 나거나 검색이 빗나간다."""
+        """깨진 이모지와 앞뒤 공백을 지우고, 자모가 분리된 한글(맥에서 복사한 글)을 합친다."""
         if not isinstance(value, str):
             return value
-        return unicodedata.normalize("NFC", value.encode("utf-8", "ignore").decode("utf-8"))
+        return unicodedata.normalize("NFC", value.encode("utf-8", "ignore").decode("utf-8")).strip()
 
 
 class Citation(BaseModel):

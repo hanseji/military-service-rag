@@ -228,6 +228,7 @@ def test_stream_refusal_marker(service, monkeypatch):
     monkeypatch.setattr(rag, "achat_stream", fake_stream("[정보 부족] 근거에 금액이 없습니다 [1]"))
     done = collect(service.astream("병장 월급은?"))[-1]
     assert done["status"] == "insufficient" and done["citations"] == []
+    assert done["answer"] == "[정보 부족] 근거에 금액이 없습니다"
 
 
 # ---- 장애 대응 ----
@@ -296,7 +297,9 @@ def test_api_response_and_trace(service, monkeypatch):
 
 def test_question_text_is_cleaned():
     decomposed = unicodedata.normalize("NFD", QUESTION)
-    assert main.QueryRequest(question=decomposed + "\ud83d").question == QUESTION
+    assert main.QueryRequest(question=f" {decomposed}\ud83d ").question == QUESTION
+    with pytest.raises(ValueError):
+        main.QueryRequest(question="     ")
 
 
 def test_cost_uses_price_of_each_model():

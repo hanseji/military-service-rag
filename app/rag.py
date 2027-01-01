@@ -132,7 +132,7 @@ class RAG:
             result.update(answer=WITHHELD_ANSWER, reason="invalid_output")
             return
         if out.status == "insufficient":
-            result.update(answer=out.answer, reason=None)
+            result.update(answer=CITATION_RE.sub("", out.answer), reason=None)   # 거절에는 보여 줄 근거가 없다
             return
         answer, cited = _split_citations(out.answer, len(hits))
         if citations := self._citations(cited | set(out.citations), hits):
