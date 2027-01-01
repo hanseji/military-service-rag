@@ -297,7 +297,7 @@ def test_api_response_and_trace(service, monkeypatch):
     rows = trace_report.load(1)
     assert [r["trace_id"] for r in rows] == [response["trace_id"], streamed["trace_id"]]
     summary = trace_report.summarize(rows)
-    assert summary["answered_rate"] == 1.0 and summary["cost_krw"] == 2 * 141 and summary["alerts"] == []
+    assert summary["answered_rate"] == 1.0 and summary["cost_krw"] == pytest.approx(2 * 141 * usage.VAT) and summary["alerts"] == []
 
 
 def test_question_text_is_cleaned():
@@ -307,9 +307,9 @@ def test_question_text_is_cleaned():
         main.QueryRequest(question="     ")
 
 
-def test_cost_uses_price_of_each_model():
-    assert usage.cost("gpt-6-luna", 1_000_000, 1_000_000) == 141 + 708
-    assert usage.cost("gpt-6.1-terra-2026-10-01", 1_000_000, 0) == 1417
+def test_cost_uses_price_of_each_model_and_adds_vat():
+    assert usage.cost("gpt-6-luna", 1_000_000, 1_000_000) == pytest.approx((141 + 708) * 1.1)
+    assert usage.cost("gpt-6.1-terra-2026-10-01", 1_000_000, 0) == pytest.approx(1417 * 1.1)
     assert usage.cost("모르는 모델", 10, 10) is None
 
 

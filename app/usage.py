@@ -10,19 +10,20 @@ from datetime import datetime
 from app import config
 from app.jsonl import append_jsonl, read_jsonl
 
-# 원 / 100만 토큰 (입력, 출력). 엘리스 모델 라이브러리, 2026년 12월.
+# 원 / 100만 토큰 (입력, 출력), 부가세 별도. 엘리스 모델 라이브러리, 2026년 12월.
 PRICES = {
     "gpt-6-luna": (141, 708),
     "gpt-6.1-terra": (1417, 7087),
     "text-embedding-3-large": (184, 0),
 }
+VAT = 1.1   # 크레딧에서 실제로 빠진 금액과 비교해 확인했다
 
 
 def cost(model: str, input_tokens: int, output_tokens: int) -> float | None:
-    """단가표에 없는 모델은 None. 0원으로 적으면 공짜로 오해한다."""
+    """부가세를 더한 비용(원). 단가표에 없는 모델은 None. 0원으로 적으면 공짜로 오해한다."""
     for name, (input_price, output_price) in PRICES.items():
         if name in model:   # API가 모델 이름 뒤에 날짜를 붙이기도 한다
-            return (input_tokens * input_price + output_tokens * output_price) / 1e6
+            return (input_tokens * input_price + output_tokens * output_price) / 1e6 * VAT
     return None
 
 
