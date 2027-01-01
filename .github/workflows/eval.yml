@@ -36,7 +36,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: 기준 run 확인 (없으면 돈을 쓰기 전에 멈춘다)
-        run: for data in dev unanswerable edge; do test -f "eval/runs/$data-rewrite/summary.json"; done
+        run: for data in dev unanswerable edge; do test -f "eval/runs/$data-rerank/summary.json"; done
       - uses: actions/setup-python@v5
         with: { python-version: "3.12", cache: pip }
       - run: pip install -r requirements.txt
@@ -57,7 +57,7 @@ jobs:
       - name: 기준 run과 비교
         run: |
           failed=0
-          for data in dev unanswerable edge; do python -m eval.gate "$data-rewrite" "pr-$data" || failed=1; done
+          for data in dev unanswerable edge; do python -m eval.gate "$data-rerank" "pr-$data" || failed=1; done
           exit $failed
       - if: always()
         uses: actions/upload-artifact@v4
