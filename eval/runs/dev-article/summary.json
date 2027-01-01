@@ -29,6 +29,7 @@
     "retrieval_mrr": 0.518,
     "citation_precision": 0.816,
     "answer_correctness": 0.64,
+    "correctness_when_hit": 0.861,
     "groundedness": 0.952,
     "correct_refusal_rate": null,
     "false_refusal_rate": 0.32,

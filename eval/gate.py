@@ -12,6 +12,7 @@ TOLERANCES = {
     "retrieval_hit": 0.02,
     "citation_precision": 0.05,
     "answer_correctness": 0.07,
+    "correctness_when_hit": 0.07,
     "groundedness": 0.05,
     "correct_refusal_rate": 0,    # 답이 없는 질문에 하나라도 더 답하면 막는다
     "false_refusal_rate": 0.07,

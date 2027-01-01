@@ -149,6 +149,7 @@ AI가 조문을 보고 문항을 쓰고, 다른 AI가 원문과 대조했습니�
 | retrieval_hit, retrieval_mrr | 정답 조문을 찾았는지, 몇 번째인지 | 여러 조문이 섞인 청크에 유리함 |
 | citation_precision | 맞는 조문을 인용했는지 | 정답으로 적지 않은 조문은 내용이 맞아도 오답으로 셈 |
 | answer_correctness (Judge) | 필수 사실을 모두 맞게 말했는지 | 불필요한 말을 덧붙여도 감점하지 않음 |
+| correctness_when_hit (Judge) | 조문을 찾았을 때 답을 맞혔는지. 검색과 답변 중 어디가 문제인지 구분 | 검색이 쉬운 질문만 남아 실제보다 높게 나옴 |
 | groundedness (Judge) | 인용한 근거로 뒷받침되는지 | 인용하지 않은 근거에 있는 내용은 틀린 것으로 셈 |
 | correct_refusal_rate | 답이 없는 질문을 거절했는지 | 문항이 적음 (Gold Set 5, edge 9) |
 | false_refusal_rate | 답이 있는 질문을 거절했는지 | 검색 실패와 답변 모델의 과한 거절을 구분하지 못함 |
