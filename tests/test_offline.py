@@ -314,7 +314,7 @@ def test_cost_uses_price_of_each_model_and_adds_vat():
 
 
 # ---- 문항 ----
-@pytest.mark.parametrize("name, size", [("dev", 100), ("check", 100), ("edge", 24), ("gold", 40)])
+@pytest.mark.parametrize("name, size", [("dev", 100), ("check", 100), ("unanswerable", 20), ("edge", 24), ("gold", 40)])
 def test_question_sets_are_valid(name, size):
     article_ids = {a["id"] for a in chunking.load_articles()}
     items = read_jsonl(runs.EVAL_DIR / f"{name}.jsonl")

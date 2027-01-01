@@ -121,9 +121,12 @@ python -m eval.compare <run1> <run2>                   # 두 결과 비교
 | 파일 | 문항 | 용도 |
 |---|---|---|
 | `dev.jsonl` | 100 | 설정 고르기 |
+| `unanswerable.jsonl` | 20 | 병역 질문이지만 이 법령에 답이 없는 질문. 설정을 고를 때 `dev`와 함께 봄 |
 | `check.jsonl` | 100 | 고른 설정 확인 |
 | `edge.jsonl` | 24 | 오타, 틀린 전제, 주제 밖 질문, 프롬프트 인젝션 |
 | `gold.jsonl` | 40 | 최종 점수. 처음 설정과 최종 설정으로 한 번씩만 실행 |
+
+`dev`와 `check`에는 답이 있는 질문만 있습니다. 그것만 보고 고르면 지어내서라도 답하는 설정이 유리해져서 `unanswerable`을 따로 만들었습니다.
 
 Gold Set은 사실 20, 추론 9, 요약 6, 답이 없는 질문 5개입니다. 문항마다 정답 조문과 답에 꼭 있어야 할 사실을 적었습니다.
 
@@ -151,7 +154,7 @@ AI가 조문을 보고 문항을 쓰고, 다른 AI가 원문과 대조했습니�
 | answer_correctness (Judge) | 필수 사실을 모두 맞게 말했는지 | 불필요한 말을 덧붙여도 감점하지 않음 |
 | correctness_when_hit (Judge) | 조문을 찾았을 때 답을 맞혔는지. 검색과 답변 중 어디가 문제인지 구분 | 검색이 쉬운 질문만 남아 실제보다 높게 나옴 |
 | groundedness (Judge) | 인용한 근거로 뒷받침되는지 | 인용하지 않은 근거에 있는 내용은 틀린 것으로 셈 |
-| correct_refusal_rate | 답이 없는 질문을 거절했는지 | 문항이 적음 (Gold Set 5, edge 9) |
+| correct_refusal_rate | 답이 없는 질문을 거절했는지 | 문항이 적음 (Gold Set 5, edge 9, unanswerable 20) |
 | false_refusal_rate | 답이 있는 질문을 거절했는지 | 검색 실패와 답변 모델의 과한 거절을 구분하지 못함 |
 | p50, p95, 비용 | 생성 속도와 답변 비용 | 문항이 적어 p95는 참고용 |
 
