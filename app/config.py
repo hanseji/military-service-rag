@@ -31,7 +31,7 @@ FALLBACK_BASE_URL = _env("FALLBACK_BASE_URL", LLM_BASE_URL)
 FALLBACK_API_KEY = _env("FALLBACK_API_KEY", LLM_API_KEY)
 FALLBACK_MODEL = _env("FALLBACK_MODEL")
 
-LLM_TIMEOUT = float(_env("LLM_TIMEOUT", "30"))      # 초. 사용자가 기다리는 호출에 쓴다. SDK 기본값은 10분이다.
+LLM_TIMEOUT = float(_env("LLM_TIMEOUT", "30"))      # 초. 서버의 답변과 임베딩에 쓴다. SDK 기본값은 10분이다.
 CHUNK_STRATEGY = _env("CHUNK_STRATEGY", "article")  # article | fixed
 SEARCH_MODE = _env("SEARCH_MODE", "dense")          # dense | hybrid
 TOP_K = int(_env("TOP_K", "5"))
