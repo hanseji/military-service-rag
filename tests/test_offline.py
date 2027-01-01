@@ -148,11 +148,11 @@ def test_embedding_is_paid_once_for_same_text(monkeypatch, tmp_path):
         return NS(data=[NS(embedding=[3.0, 4.0]) for _ in input], usage=NS(prompt_tokens=1))
     monkeypatch.setattr(config, "EMBED_CACHE", tmp_path / "embeddings.jsonl")
     monkeypatch.setattr(llm, "_client", lambda *args, **kwargs: NS(embeddings=NS(create=create)))
-    llm._embedding_cache.cache_clear()
+    llm.embedding_cache.cache_clear()
     first = llm.embed(["가", "나", "가"])
-    llm._embedding_cache.cache_clear()   # 서버를 다시 켠 상황. 디스크 캐시에서 읽는다
+    llm.embedding_cache.cache_clear()   # 서버를 다시 켠 상황. 디스크 캐시에서 읽는다
     second = llm.embed(["나"])
-    llm._embedding_cache.cache_clear()
+    llm.embedding_cache.cache_clear()
     assert requests == [["가", "나"]]
     assert np.allclose(first, [[0.6, 0.8]] * 3) and np.allclose(second, [[0.6, 0.8]])
 

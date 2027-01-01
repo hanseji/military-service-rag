@@ -28,7 +28,7 @@ def _client(cls, base_url: str, api_key: str, timeout: float, max_retries: int):
 
 # ---- 임베딩 ----
 @cache
-def _embedding_cache() -> dict[str, np.ndarray]:
+def embedding_cache() -> dict[str, np.ndarray]:
     if not config.EMBED_CACHE.exists():
         return {}
     return {row["k"]: np.array(row["v"], dtype=np.float32) for row in read_jsonl(config.EMBED_CACHE)}
@@ -44,14 +44,14 @@ def _embed_missing(texts: dict[str, str]):
         record_usage("embedding", config.EMBED_MODEL, response.usage.prompt_tokens, 0)
         new = [{"k": k, "v": d.embedding} for k, d in zip(batch, response.data)]
         append_jsonl(config.EMBED_CACHE, new)
-        _embedding_cache().update({row["k"]: np.array(row["v"], dtype=np.float32) for row in new})
+        embedding_cache().update({row["k"]: np.array(row["v"], dtype=np.float32) for row in new})
 
 
 def embed(texts: list[str]) -> np.ndarray:
     """길이가 1인 임베딩 행렬. 내적이 곧 코사인 유사도다. 같은 글은 디스크 캐시에서 읽어 다시 과금하지 않는다."""
     keys = [hashlib.sha1(f"{config.EMBED_MODEL}\n{t}".encode()).hexdigest() for t in texts]
     with _cache_lock:   # 여러 스레드가 처음에 함께 부르면 캐시 파일을 각자 읽는다
-        cached = _embedding_cache()
+        cached = embedding_cache()
     if missing := {k: t for k, t in zip(keys, texts) if k not in cached}:
         _embed_missing(missing)
     vectors = np.stack([cached[k] for k in keys])

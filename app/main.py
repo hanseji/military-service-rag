@@ -10,12 +10,17 @@ from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field, field_validator
 
 from app import config, trace
+from app.index import tokenize
+from app.llm import embedding_cache
 from app.rag import RAG
 
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     get_rag()   # 색인에 문제가 있으면 첫 요청이 아니라 서버를 켤 때 실패하게 한다
+    # 처음 쓸 때 읽느라 몇 초 걸리는 것들을 미리 읽어 첫 요청이 늦지 않게 한다
+    tokenize("병역")
+    embedding_cache()
     yield
 
 
