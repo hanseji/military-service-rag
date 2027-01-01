@@ -39,7 +39,7 @@ class BM25:
     def scores(self, query: list[str]) -> np.ndarray:
         scores = np.zeros(self.n_docs, dtype=np.float32)
         for word in set(query) & self.postings.keys():
-            doc_ids, counts = map(np.array, zip(*self.postings[word]))
+            doc_ids, counts = map(np.array, zip(*self.postings[word], strict=True))
             idf = math.log(1 + (self.n_docs - len(doc_ids) + 0.5) / (len(doc_ids) + 0.5))
             scores[doc_ids] += idf * counts * (self.k1 + 1) / (counts + self.length_penalty[doc_ids])
         return scores

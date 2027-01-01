@@ -33,7 +33,7 @@ def evaluate(rag: RAG, items: list[dict], top_k: int) -> dict:
     with ThreadPoolExecutor(8) as pool:
         results = [result for _, result, _ in pool.map(lambda item: rag.retrieve(item["question"], top_k), items)]
     found = [metrics.retrieval(item, [hit["article_ids"] for hit in result["retrieved"]])
-             for item, result in zip(items, results)]
+             for item, result in zip(items, results, strict=True)]
     return {"hit": mean(f["hit"] for f in found), "mrr": mean(f["reciprocal_rank"] for f in found),
             "lowest_score": min(result["best_score"] for result in results)}
 

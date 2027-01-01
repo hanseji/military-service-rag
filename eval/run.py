@@ -12,7 +12,7 @@ import hashlib
 import json
 import sys
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 from app import config
@@ -171,7 +171,7 @@ def main():
     by_id = {row["id"]: row for row in done}
     rows = [by_id[item["id"]] for item in items]
 
-    info["timestamp"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    info["timestamp"] = datetime.now(UTC).isoformat(timespec="seconds")
     info["served_models"] = sorted({r["model"] for r in rows if r.get("model")})   # API가 실제로 답한 모델
     scores = save_results(args.name, info, rows)
     print((folder / "report.md").read_text(encoding="utf-8"))

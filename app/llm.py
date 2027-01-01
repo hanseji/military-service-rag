@@ -42,7 +42,7 @@ def _embed_missing(texts: dict[str, str]):
         batch = keys[start:start + EMBED_BATCH]
         response = api.embeddings.create(model=config.EMBED_MODEL, input=[texts[k] for k in batch])
         record_usage("embedding", config.EMBED_MODEL, response.usage.prompt_tokens, 0)
-        new = [{"k": k, "v": d.embedding} for k, d in zip(batch, response.data)]
+        new = [{"k": k, "v": d.embedding} for k, d in zip(batch, response.data, strict=True)]
         append_jsonl(config.EMBED_CACHE, new)
         embedding_cache().update({row["k"]: np.array(row["v"], dtype=np.float32) for row in new})
 
@@ -52,7 +52,7 @@ def embed(texts: list[str]) -> np.ndarray:
     keys = [hashlib.sha1(f"{config.EMBED_MODEL}\n{t}".encode()).hexdigest() for t in texts]
     with _cache_lock:   # 여러 스레드가 처음에 함께 부르면 캐시 파일을 각자 읽는다
         cached = embedding_cache()
-    if missing := {k: t for k, t in zip(keys, texts) if k not in cached}:
+    if missing := {k: t for k, t in zip(keys, texts, strict=True) if k not in cached}:
         _embed_missing(missing)
     vectors = np.stack([cached[k] for k in keys])
     return vectors / np.linalg.norm(vectors, axis=1, keepdims=True)

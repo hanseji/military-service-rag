@@ -3,6 +3,7 @@ import asyncio
 import json
 import unicodedata
 import zlib
+from itertools import pairwise
 from types import SimpleNamespace as NS
 
 import httpx
@@ -13,7 +14,18 @@ from fastapi.testclient import TestClient
 
 from app import chunking, config, corpus, index, llm, main, rag, trace_report, usage
 from app.jsonl import read_jsonl, write_jsonl
-from eval import compare, gate, human, judge, judge_test, metrics, rejudge, retrieval, run, runs
+from eval import (
+    compare,
+    gate,
+    human,
+    judge,
+    judge_test,
+    metrics,
+    rejudge,
+    retrieval,
+    run,
+    runs,
+)
 
 QUESTION = "산업기능요원 의무복무기간은?"
 ANSWERED = {"status": "answered", "answer": "2년 10개월 [1]", "citations": [1]}
@@ -26,7 +38,7 @@ def fake_embed(texts):
     """두 글자 단위 해시 bag-of-words. 같은 말이 많으면 유사도가 올라간다."""
     vectors = np.full((len(texts), 2048), 1e-6, dtype=np.float32)
     for i, text in enumerate(texts):
-        for a, b in zip(text, text[1:]):
+        for a, b in pairwise(text):
             vectors[i, zlib.crc32((a + b).encode()) % 2048] += 1
     return vectors / np.linalg.norm(vectors, axis=1, keepdims=True)
 

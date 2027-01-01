@@ -5,10 +5,11 @@
 ## 명령어
 
 ```bash
-pip install -r requirements.txt pytest
+pip install -r requirements.txt pytest ruff
 
 # 무료
 pytest -q
+ruff check                                 # 코드 규칙과 복잡도 검사. 기준은 pyproject.toml
 python -m eval.compare <run1> <run2>       # 두 평가 결과 비교
 python -m app.usage                        # 지금까지 쓴 토큰과 비용
 
@@ -69,7 +70,7 @@ python -m eval.judge_test --name <run>     # Judge 시험. Judge 버전을 올�
 ## Git
 
 - 한 커밋에는 한 가지 변경만 담는다.
-- 커밋하기 전에 `pytest -q`를 통과시키고 `git diff --staged`로 비밀 정보가 없는지 본다.
+- 커밋하기 전에 `ruff check`와 `pytest -q`를 통과시키고 `git diff --staged`로 비밀 정보가 없는지 본다.
 - push는 사람의 승인을 받고 한다. 이미 push한 커밋은 고치지 않는다.
 
 ```

@@ -1,0 +1,10 @@
+[tool.ruff]
+target-version = "py312"
+
+[tool.ruff.lint]
+# F, E, W 오류와 기본 문법 / I import 순서 / B 버그가 되기 쉬운 코드 / C90 복잡도 / SIM 단순화 / UP 최신 문법
+select = ["F", "E", "W", "I", "B", "C90", "SIM", "UP"]
+ignore = ["E501"]   # 한글은 두 칸으로 세서 프롬프트와 표가 모두 걸린다
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10

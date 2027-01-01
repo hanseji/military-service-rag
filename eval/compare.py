@@ -7,7 +7,12 @@ from math import comb
 
 from app.jsonl import read_jsonl
 from eval.metrics import LOWER_IS_BETTER, METRIC_DOC
-from eval.runs import RUNS, has_same_groundedness_judge, load_summary, why_not_comparable
+from eval.runs import (
+    RUNS,
+    has_same_groundedness_judge,
+    load_summary,
+    why_not_comparable,
+)
 
 
 def change(metric: str, first: float | None, last: float | None) -> str:

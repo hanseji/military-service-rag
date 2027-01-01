@@ -9,7 +9,7 @@
 import argparse
 import sys
 from concurrent.futures import ThreadPoolExecutor
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from app import config
 from app.chunking import build_chunks, load_articles
@@ -19,6 +19,18 @@ from eval.run import judge_correctness, judge_groundedness, save_results, sha256
 from eval.runs import EVAL_DIR, RUNS, load_summary
 
 WORKERS = 8
+
+
+def update_answer_key(row: dict, item: dict, article_ids: dict[str, list[str]]) -> tuple[dict, bool]:
+    """정답을 문항 파일의 것으로 바꾸고 검색 지표를 다시 계산한다. (새 결과, 정답이 바뀌었는지)를 돌려준다."""
+    if row["question"] != item["question"]:
+        raise ValueError(f"{row['id']}: 질문이 바뀌어 답부터 새로 만들어야 합니다.")
+    answer_key = {k: item[k] for k in ("must_include", "gold_articles")}
+    is_changed = any(row[k] != value for k, value in answer_key.items())
+    cited = [{"article_ids": article_ids[label]} for label in row["cited"]]
+    return {**row, **answer_key,
+            **metrics.retrieval(item, [article_ids[label] for label in row["retrieved"]]),
+            "citation_precision": metrics.citation_precision(item, cited)}, is_changed
 
 
 def rejudge(name: str, keep_groundedness: bool = False) -> dict:
@@ -38,15 +50,9 @@ def rejudge(name: str, keep_groundedness: bool = False) -> dict:
 
     def update(row: dict) -> dict:
         item = items[row["id"]]
-        if row["question"] != item["question"]:
-            raise ValueError(f"{row['id']}: 질문이 바뀌어 답부터 새로 만들어야 합니다.")
         if not item["answerable"]:
             return row
-        answer_key = {k: item[k] for k in ("must_include", "gold_articles")}
-        is_key_changed = any(row[k] != value for k, value in answer_key.items())
-        row = row | answer_key | metrics.retrieval(item, [article_ids[label] for label in row["retrieved"]])
-        row["citation_precision"] = metrics.citation_precision(
-            item, [{"article_ids": article_ids[label]} for label in row["cited"]])
+        row, is_key_changed = update_answer_key(row, item, article_ids)
         if row["status"] != "answered":
             return row
         if is_key_changed or is_outdated("correctness_version"):
@@ -55,12 +61,13 @@ def rejudge(name: str, keep_groundedness: bool = False) -> dict:
                 row["correct"] = 0.0
         if is_outdated("groundedness_version"):
             # 결과에는 조문 이름만 있어서, 나뉜 조문은 어느 쪽을 인용했는지 몰라 양쪽을 모두 준다
-            row |= judge_groundedness(item["question"], row["answer"], [c.text for c in chunks if c.label in row["cited"]])
+            evidence = [c.text for c in chunks if c.label in row["cited"]]
+            row |= judge_groundedness(item["question"], row["answer"], evidence)
         return row
 
     with ThreadPoolExecutor(WORKERS) as pool:
         rows = list(pool.map(update, read_jsonl(RUNS / name / "results.jsonl")))
-    rejudged_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    rejudged_at = datetime.now(UTC).isoformat(timespec="seconds")
     return save_results(name, info | conditions | {"data_sha256": sha256(data), "rejudged_at": rejudged_at}, rows)
 
 
