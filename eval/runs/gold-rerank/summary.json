@@ -19,18 +19,19 @@
     "correctness_version": "v2",
     "groundedness_version": "v2",
     "data_file": "gold.jsonl",
-    "data_sha256": "bf96c003ac348ade",
+    "data_sha256": "989f5ab4fd776fb1",
     "corpus_sha256": "7174689c32239794",
     "timestamp": "2027-01-01T09:20:26+00:00",
     "served_models": [
       "gpt-6-luna"
-    ]
+    ],
+    "rejudged_at": "2027-01-01T10:52:17+00:00"
   },
   "metrics": {
     "n": 40,
     "retrieval_hit": 1.0,
-    "retrieval_mrr": 0.957,
-    "citation_precision": 0.862,
+    "retrieval_mrr": 0.971,
+    "citation_precision": 0.881,
     "answer_correctness": 0.943,
     "correctness_when_hit": 0.943,
     "groundedness": 0.909,

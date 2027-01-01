@@ -19,12 +19,13 @@
     "correctness_version": "v2",
     "groundedness_version": "v2",
     "data_file": "dev.jsonl",
-    "data_sha256": "e10c0b568b793b3f",
+    "data_sha256": "922d16956d882241",
     "corpus_sha256": "7174689c32239794",
     "timestamp": "2027-01-01T09:10:57+00:00",
     "served_models": [
       "gpt-6-luna"
-    ]
+    ],
+    "rejudged_at": "2027-01-01T10:52:01+00:00"
   },
   "metrics": {
     "n": 100,

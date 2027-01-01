@@ -17,23 +17,24 @@
     "judge_model": "gpt-6.1-terra",
     "judge_reasoning_effort": "low",
     "correctness_version": "v2",
-    "groundedness_version": "v2",
+    "groundedness_version": "v3",
     "data_file": "gold.jsonl",
-    "data_sha256": "bf96c003ac348ade",
+    "data_sha256": "989f5ab4fd776fb1",
     "corpus_sha256": "7174689c32239794",
     "timestamp": "2027-01-01T09:19:25+00:00",
     "served_models": [
       "gpt-6-luna"
-    ]
+    ],
+    "rejudged_at": "2027-01-01T10:49:29+00:00"
   },
   "metrics": {
     "n": 40,
-    "retrieval_hit": 0.686,
-    "retrieval_mrr": 0.399,
-    "citation_precision": 0.95,
-    "answer_correctness": 0.486,
-    "correctness_when_hit": 0.708,
-    "groundedness": 0.935,
+    "retrieval_hit": 0.714,
+    "retrieval_mrr": 0.428,
+    "citation_precision": 1.0,
+    "answer_correctness": 0.514,
+    "correctness_when_hit": 0.72,
+    "groundedness": 0.95,
     "correct_refusal_rate": 1.0,
     "false_refusal_rate": 0.429,
     "p50_latency_s": 1.4,
@@ -44,8 +45,8 @@
     "judge_errors": 0,
     "errors": 0,
     "outcomes": {
-      "answered_correct": 17,
-      "answered_wrong": 3,
+      "answered_correct": 18,
+      "answered_wrong": 2,
       "false_refusal": 15,
       "hallucinated": 0,
       "correct_refusal": 5
@@ -53,8 +54,8 @@
     "by_type": {
       "fact": {
         "n": 20,
-        "correct": 0.65,
-        "retrieval_hit": 0.7
+        "correct": 0.7,
+        "retrieval_hit": 0.75
       },
       "reasoning": {
         "n": 9,

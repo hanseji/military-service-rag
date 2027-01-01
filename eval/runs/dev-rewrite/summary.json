@@ -17,20 +17,21 @@
     "correctness_version": "v2",
     "groundedness_version": "v2",
     "data_file": "dev.jsonl",
-    "data_sha256": "e10c0b568b793b3f",
+    "data_sha256": "922d16956d882241",
     "corpus_sha256": "7174689c32239794",
     "timestamp": "2027-01-01T09:02:39+00:00",
     "served_models": [
       "gpt-6-luna"
-    ]
+    ],
+    "rejudged_at": "2027-01-01T10:51:57+00:00"
   },
   "metrics": {
     "n": 100,
     "retrieval_hit": 0.92,
     "retrieval_mrr": 0.698,
     "citation_precision": 0.854,
-    "answer_correctness": 0.84,
-    "correctness_when_hit": 0.913,
+    "answer_correctness": 0.85,
+    "correctness_when_hit": 0.924,
     "groundedness": 0.938,
     "correct_refusal_rate": null,
     "false_refusal_rate": 0.1,
@@ -42,8 +43,8 @@
     "judge_errors": 0,
     "errors": 0,
     "outcomes": {
-      "answered_correct": 84,
-      "answered_wrong": 6,
+      "answered_correct": 85,
+      "answered_wrong": 5,
       "false_refusal": 10,
       "hallucinated": 0,
       "correct_refusal": 0
@@ -56,7 +57,7 @@
       },
       "formal": {
         "n": 36,
-        "correct": 0.917,
+        "correct": 0.944,
         "retrieval_hit": 0.944
       },
       "keyword": {

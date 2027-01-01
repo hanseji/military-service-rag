@@ -7,11 +7,11 @@
 
 | 지표 | 값 | 설명 |
 |---|---|---|
-| retrieval_hit | 0.88 | 정답 조문이 하나라도 검색된 문항의 비율 |
-| retrieval_mrr | 0.756 | 첫 정답 조문 순위의 역수 평균 |
+| retrieval_hit | 0.89 | 정답 조문이 하나라도 검색된 문항의 비율 |
+| retrieval_mrr | 0.758 | 첫 정답 조문 순위의 역수 평균 |
 | citation_precision | 0.859 | 인용한 근거 중 정답 조문의 비율 |
 | answer_correctness | 0.78 | 필수 사실을 모두 담고 조문과 모순이 없는 답의 비율 (Judge) |
-| correctness_when_hit | 0.886 | 정답 조문을 찾은 문항만 본 정답률. 검색 실패를 뺀 답변 모델의 실력 (Judge) |
+| correctness_when_hit | 0.876 | 정답 조문을 찾은 문항만 본 정답률. 검색 실패를 뺀 답변 모델의 실력 (Judge) |
 | groundedness | 0.923 | 답의 주장 중 인용한 근거로 뒷받침되는 비율 (Judge) |
 | correct_refusal_rate | None | 답이 없는 질문을 거절한 비율 |
 | false_refusal_rate | 0.14 | 답이 있는 질문을 거절한 비율 |
@@ -34,7 +34,7 @@
 
 | 유형 | 문항 | 정답률 | retrieval_hit |
 |---|---|---|---|
-| casual | 35 | 0.686 | 0.829 |
+| casual | 35 | 0.686 | 0.857 |
 | formal | 45 | 0.867 | 0.933 |
 | keyword | 20 | 0.75 | 0.85 |
 

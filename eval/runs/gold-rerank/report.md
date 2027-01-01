@@ -8,8 +8,8 @@
 | 지표 | 값 | 설명 |
 |---|---|---|
 | retrieval_hit | 1.0 | 정답 조문이 하나라도 검색된 문항의 비율 |
-| retrieval_mrr | 0.957 | 첫 정답 조문 순위의 역수 평균 |
-| citation_precision | 0.862 | 인용한 근거 중 정답 조문의 비율 |
+| retrieval_mrr | 0.971 | 첫 정답 조문 순위의 역수 평균 |
+| citation_precision | 0.881 | 인용한 근거 중 정답 조문의 비율 |
 | answer_correctness | 0.943 | 필수 사실을 모두 담고 조문과 모순이 없는 답의 비율 (Judge) |
 | correctness_when_hit | 0.943 | 정답 조문을 찾은 문항만 본 정답률. 검색 실패를 뺀 답변 모델의 실력 (Judge) |
 | groundedness | 0.909 | 답의 주장 중 인용한 근거로 뒷받침되는 비율 (Judge) |

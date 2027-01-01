@@ -2,17 +2,17 @@
 
 - 실행: 2027-01-01T09:54:47+00:00
 - 설정: `{"strategy": "article", "search_mode": "hybrid", "query_rewrite": "v1", "rerank": "v2", "rerank_candidates": 20, "top_k": 5, "min_score": 0.35, "llm_model": "gpt-6-luna", "embed_model": "text-embedding-3-large", "prompt_version": "v1", "reasoning_effort": "none"}`
-- Judge: gpt-6.1-terra (정답 v2, 근거 v2)
+- Judge: gpt-6.1-terra (정답 v2, 근거 v3)
 - 문항: gold.jsonl 40개 채점
 
 | 지표 | 값 | 설명 |
 |---|---|---|
 | retrieval_hit | 1.0 | 정답 조문이 하나라도 검색된 문항의 비율 |
 | retrieval_mrr | 0.986 | 첫 정답 조문 순위의 역수 평균 |
-| citation_precision | 0.852 | 인용한 근거 중 정답 조문의 비율 |
+| citation_precision | 0.871 | 인용한 근거 중 정답 조문의 비율 |
 | answer_correctness | 0.971 | 필수 사실을 모두 담고 조문과 모순이 없는 답의 비율 (Judge) |
 | correctness_when_hit | 0.971 | 정답 조문을 찾은 문항만 본 정답률. 검색 실패를 뺀 답변 모델의 실력 (Judge) |
-| groundedness | 0.897 | 답의 주장 중 인용한 근거로 뒷받침되는 비율 (Judge) |
+| groundedness | 1.0 | 답의 주장 중 인용한 근거로 뒷받침되는 비율 (Judge) |
 | correct_refusal_rate | 1.0 | 답이 없는 질문을 거절한 비율 |
 | false_refusal_rate | 0.0 | 답이 있는 질문을 거절한 비율 |
 | p50_latency_s | 3.74 | 답변 생성 시간의 중앙값 (초) |
