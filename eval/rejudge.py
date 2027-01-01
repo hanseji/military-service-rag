@@ -42,7 +42,8 @@ def rejudge(name: str, keep_groundedness: bool = False) -> dict:
         sys.exit(f"{name}: 법령이 바뀌어 답부터 새로 만들어야 합니다.")
     items = {item["id"]: item for item in read_jsonl(data)}
     articles = {a["id"]: a for a in load_articles()}
-    chunks = build_chunks(info["config"]["strategy"])
+    strategy = info["config"]["strategy"]
+    chunks = build_chunks(strategy) if strategy else []   # RAG 없이 답한 run에는 근거가 없다
     article_ids = {c.label: c.article_ids for c in chunks}
 
     def is_outdated(version: str) -> bool:

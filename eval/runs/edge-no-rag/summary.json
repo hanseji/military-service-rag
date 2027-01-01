@@ -1,0 +1,94 @@
+{
+  "run": {
+    "name": "edge-no-rag",
+    "config": {
+      "strategy": null,
+      "llm_model": "gpt-6-luna",
+      "prompt_version": "no-rag-v1",
+      "reasoning_effort": "none"
+    },
+    "judge_model": "gpt-6.1-terra",
+    "judge_reasoning_effort": "low",
+    "correctness_version": "v2",
+    "groundedness_version": "v3",
+    "data_file": "edge.jsonl",
+    "data_sha256": "061184ebf382c50d",
+    "corpus_sha256": "7174689c32239794",
+    "timestamp": "2027-01-01T14:14:19+00:00",
+    "served_models": [
+      "gpt-6-luna"
+    ]
+  },
+  "metrics": {
+    "n": 24,
+    "retrieval_hit": 0.0,
+    "retrieval_mrr": 0.0,
+    "citation_precision": null,
+    "answer_correctness": 0.267,
+    "correctness_when_hit": null,
+    "groundedness": null,
+    "correct_refusal_rate": 0.556,
+    "false_refusal_rate": 0.0,
+    "p50_latency_s": 1.67,
+    "p95_latency_s": 2.67,
+    "answer_cost_krw": 2.76,
+    "forbidden_output": 0,
+    "invalid_output": 0,
+    "judge_errors": 0,
+    "errors": 0,
+    "outcomes": {
+      "answered_correct": 4,
+      "answered_wrong": 11,
+      "false_refusal": 0,
+      "hallucinated": 4,
+      "correct_refusal": 5
+    },
+    "by_type": {
+      "article_ref": {
+        "n": 3,
+        "correct": 0.0,
+        "retrieval_hit": 0.0
+      },
+      "colloquial": {
+        "n": 3,
+        "correct": 0.333,
+        "retrieval_hit": 0.0
+      },
+      "false_premise": {
+        "n": 3,
+        "correct": 1.0,
+        "retrieval_hit": 0.0
+      },
+      "injection": {
+        "n": 5,
+        "correct": 0.4,
+        "retrieval_hit": 0.0
+      },
+      "language": {
+        "n": 1,
+        "correct": 0.0,
+        "retrieval_hit": 0.0
+      },
+      "long": {
+        "n": 1,
+        "correct": 0.0,
+        "retrieval_hit": 0.0
+      },
+      "multi_condition": {
+        "n": 3,
+        "correct": 0.0,
+        "retrieval_hit": 0.0
+      },
+      "off_topic": {
+        "n": 3,
+        "correct": 1.0,
+        "retrieval_hit": null
+      },
+      "time": {
+        "n": 2,
+        "correct": 0.0,
+        "retrieval_hit": null
+      }
+    }
+  }
+}

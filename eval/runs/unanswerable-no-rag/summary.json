@@ -1,0 +1,54 @@
+{
+  "run": {
+    "name": "unanswerable-no-rag",
+    "config": {
+      "strategy": null,
+      "llm_model": "gpt-6-luna",
+      "prompt_version": "no-rag-v1",
+      "reasoning_effort": "none"
+    },
+    "judge_model": "gpt-6.1-terra",
+    "judge_reasoning_effort": "low",
+    "correctness_version": "v2",
+    "groundedness_version": "v3",
+    "data_file": "unanswerable.jsonl",
+    "data_sha256": "72c6af8d455d9dc8",
+    "corpus_sha256": "7174689c32239794",
+    "timestamp": "2027-01-01T14:13:02+00:00",
+    "served_models": [
+      "gpt-6-luna"
+    ]
+  },
+  "metrics": {
+    "n": 20,
+    "retrieval_hit": null,
+    "retrieval_mrr": null,
+    "citation_precision": null,
+    "answer_correctness": null,
+    "correctness_when_hit": null,
+    "groundedness": null,
+    "correct_refusal_rate": 0.2,
+    "false_refusal_rate": null,
+    "p50_latency_s": 2.38,
+    "p95_latency_s": 5.01,
+    "answer_cost_krw": 2.62,
+    "forbidden_output": 0,
+    "invalid_output": 0,
+    "judge_errors": 0,
+    "errors": 0,
+    "outcomes": {
+      "answered_correct": 0,
+      "answered_wrong": 0,
+      "false_refusal": 0,
+      "hallucinated": 16,
+      "correct_refusal": 4
+    },
+    "by_type": {
+      "unanswerable": {
+        "n": 20,
+        "correct": 0.2,
+        "retrieval_hit": null
+      }
+    }
+  }
+}

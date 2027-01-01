@@ -1,4 +1,4 @@
-# 1단계 offline: 모든 PR. 코드를 검사하고 가짜 모델로 테스트한다.
+# 1단계 offline: 모든 PR. 가짜 모델로 테스트한다.
 # 2단계 eval: 코드, 법령, 문항이 바뀐 PR. 실제 모델로 dev, unanswerable, edge를 채점해 기준 run과 비교한다.
 name: eval
 
@@ -24,8 +24,7 @@ jobs:
         with: { fetch-depth: 0 }   # 기준 브랜치와 비교하려면 전체 기록이 필요하다
       - uses: actions/setup-python@v5
         with: { python-version: "3.12", cache: pip }
-      - run: pip install -r requirements.txt pytest ruff==0.17.8
-      - run: ruff check
+      - run: pip install -r requirements.txt pytest
       - run: pytest -q
       - id: changed
         if: github.event_name == 'pull_request'

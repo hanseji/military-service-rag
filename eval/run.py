@@ -20,6 +20,7 @@ from app.chunking import STRATEGIES, label, load_articles
 from app.jsonl import append_jsonl, read_jsonl, write_jsonl
 from app.rag import RAG
 from eval import judge, metrics
+from eval.no_rag import NoRAG
 from eval.runs import DEV, RUNS, load_summary, save_summary
 
 
@@ -41,11 +42,13 @@ def judge_correctness(item: dict, answer: str, articles: dict, repeats: int = 1)
 
 
 def judge_groundedness(question: str, answer: str, evidence: list[str]) -> dict:
+    if not evidence:   # RAG 없이 답하면 대조할 근거가 없다
+        return {"groundedness": None, "unsupported_claims": []}
     grounded = judge.groundedness(question, answer, evidence) or {"score": None, "unsupported": None}
     return {"groundedness": grounded["score"], "unsupported_claims": grounded["unsupported"]}
 
 
-def evaluate_item(rag: RAG, item: dict, top_k: int, articles: dict) -> dict:
+def evaluate_item(rag: RAG | NoRAG, item: dict, top_k: int, articles: dict) -> dict:
     result = rag.answer(item["question"], top_k=top_k)
     row = {
         **{k: item[k] for k in ("id", "type", "answerable", "question", "must_include", "gold_articles")},
@@ -73,7 +76,7 @@ def evaluate_item(rag: RAG, item: dict, top_k: int, articles: dict) -> dict:
     return row
 
 
-def try_evaluate(rag: RAG, item: dict, *args) -> dict:
+def try_evaluate(rag: RAG | NoRAG, item: dict, *args) -> dict:
     """한 문항에서 오류가 나도 기록하고 나머지를 계속 채점한다."""
     try:
         return evaluate_item(rag, item, *args)
@@ -145,13 +148,14 @@ def main():
     parser.add_argument("--rerank", type=int, default=config.RERANK_CANDIDATES, help="순위를 다시 매길 후보 수")
     parser.add_argument("--top-k", type=int, default=config.TOP_K)
     parser.add_argument("--min-score", type=float, default=config.MIN_SCORE)
+    parser.add_argument("--no-rag", action="store_true", help="법령을 주지 않고 모델이 아는 것만으로 답하게 함")
     parser.add_argument("--limit", type=int, help="앞에서 n개만")
     parser.add_argument("--workers", type=int, default=4)
     args = parser.parse_args()
 
     items = read_jsonl(args.data)[:args.limit]
     articles = {a["id"]: a for a in load_articles()}
-    rag = RAG(args.strategy, args.search, args.min_score, args.rewrite, args.rerank)
+    rag = NoRAG() if args.no_rag else RAG(args.strategy, args.search, args.min_score, args.rewrite, args.rerank)
     info = {
         "name": args.name, "config": rag.describe(args.top_k),
         **judge.describe(),

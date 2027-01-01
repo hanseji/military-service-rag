@@ -28,7 +28,7 @@ python -m eval.judge_test --name <run>     # Judge 시험. Judge 버전을 올�
 ## 구조
 
 - `app/`: 수집(`corpus`) → 청킹(`chunking`) → 색인(`index`) → 답변(`rag`) → API(`main`)
-- `eval/`: 문항(`*.jsonl`), 채점(`run`, `judge`, `metrics`), 비교(`compare`, `gate`, `human`)
+- `eval/`: 문항(`*.jsonl`), 채점(`run`, `judge`, `metrics`), 비교(`compare`, `gate`, `human`, `no_rag`)
 - `app/`은 `eval/`을 import하지 않는다.
 
 ## 코드

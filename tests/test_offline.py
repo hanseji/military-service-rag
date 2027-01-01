@@ -21,6 +21,7 @@ from eval import (
     judge,
     judge_test,
     metrics,
+    no_rag,
     rejudge,
     retrieval,
     run,
@@ -660,6 +661,20 @@ def test_rejudge_scores_only_what_changed(eval_run, monkeypatch, tmp_path):
     write_jsonl(data, [{**items[0], "question": "다른 질문"}, *items[1:]])
     with pytest.raises(ValueError):
         rejudge.rejudge("t")
+
+
+def test_eval_without_rag(eval_run, monkeypatch, tmp_path):
+    def chat(messages, schema):
+        assert "<evidence>" not in messages[1]["content"]
+        return fake_chat({"status": "answered", "answer": "2년", "citations": []})()
+    monkeypatch.setattr(no_rag, "chat", chat)
+    eval_run("--no-rag")
+    scores = runs.load_summary("t")["metrics"]
+    assert scores["outcomes"]["answered_wrong"] == 3   # fake_judge는 모두 오답으로 채점한다
+    assert scores["groundedness"] is None and scores["judge_errors"] == 0
+    monkeypatch.setattr(rejudge, "RUNS", tmp_path)
+    monkeypatch.setattr(judge, "GROUNDEDNESS_VERSION", "new")
+    assert rejudge.rejudge("t") == scores
 
 
 def test_judge_cases_are_balanced():

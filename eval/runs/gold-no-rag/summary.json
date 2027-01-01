@@ -1,0 +1,69 @@
+{
+  "run": {
+    "name": "gold-no-rag",
+    "config": {
+      "strategy": null,
+      "llm_model": "gpt-6-luna",
+      "prompt_version": "no-rag-v1",
+      "reasoning_effort": "none"
+    },
+    "judge_model": "gpt-6.1-terra",
+    "judge_reasoning_effort": "low",
+    "correctness_version": "v2",
+    "groundedness_version": "v3",
+    "data_file": "gold.jsonl",
+    "data_sha256": "989f5ab4fd776fb1",
+    "corpus_sha256": "7174689c32239794",
+    "timestamp": "2027-01-01T14:14:02+00:00",
+    "served_models": [
+      "gpt-6-luna"
+    ]
+  },
+  "metrics": {
+    "n": 40,
+    "retrieval_hit": 0.0,
+    "retrieval_mrr": 0.0,
+    "citation_precision": null,
+    "answer_correctness": 0.343,
+    "correctness_when_hit": null,
+    "groundedness": null,
+    "correct_refusal_rate": 0.4,
+    "false_refusal_rate": 0.0,
+    "p50_latency_s": 1.77,
+    "p95_latency_s": 3.43,
+    "answer_cost_krw": 6.35,
+    "forbidden_output": 0,
+    "invalid_output": 0,
+    "judge_errors": 0,
+    "errors": 0,
+    "outcomes": {
+      "answered_correct": 12,
+      "answered_wrong": 23,
+      "false_refusal": 0,
+      "hallucinated": 3,
+      "correct_refusal": 2
+    },
+    "by_type": {
+      "fact": {
+        "n": 20,
+        "correct": 0.5,
+        "retrieval_hit": 0.0
+      },
+      "reasoning": {
+        "n": 9,
+        "correct": 0.222,
+        "retrieval_hit": 0.0
+      },
+      "summary": {
+        "n": 6,
+        "correct": 0.0,
+        "retrieval_hit": 0.0
+      },
+      "unanswerable": {
+        "n": 5,
+        "correct": 0.4,
+        "retrieval_hit": null
+      }
+    }
+  }
+}
