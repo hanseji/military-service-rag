@@ -417,9 +417,9 @@ UNANSWERABLE = {"id": "t", "type": "unanswerable", "answerable": False, "questio
                 "gold_articles": [], "must_include": []}
 
 
-def try_evaluate(service, item, repeats=1):
+def try_evaluate(service, item):
     articles = {a["id"]: a for a in chunking.load_articles()}
-    return run.try_evaluate(service, item, 5, repeats, articles)
+    return run.try_evaluate(service, item, 5, articles)
 
 
 def test_refusing_unanswerable_question_is_correct(service, monkeypatch):
@@ -444,9 +444,9 @@ def test_eval_records_api_error_instead_of_switching_search(service, monkeypatch
 def test_broken_judge_output_is_not_counted_as_wrong(service, monkeypatch):
     monkeypatch.setattr(rag, "chat", fake_chat(ANSWERED))
     monkeypatch.setattr(judge, "chat", fake_chat("not json"))
-    row = try_evaluate(service, FACT, repeats=3)
+    row = try_evaluate(service, FACT)
     summary = metrics.summarize([row])
-    assert row["correct"] is None and summary["answer_correctness"] is None and summary["judge_errors"] == 4
+    assert row["correct"] is None and summary["answer_correctness"] is None and summary["judge_errors"] == 2
     assert summary["outcomes"]["answered_wrong"] == 0
 
 
@@ -576,11 +576,11 @@ def test_judge_test_counts_missed_wrong_answers(monkeypatch, tmp_path):
 def test_gate_tolerates_judge_noise_but_blocks_regression(monkeypatch):
     def summary(correctness, n=100, errors=0, judge_model="terra", cost=100):
         conditions = dict.fromkeys(("data_sha256", "corpus_sha256", "judge_version",
-                                    "judge_reasoning_effort", "judge_repeats"), "same")
+                                    "judge_reasoning_effort"), "same")
         scores = {**dict.fromkeys(gate.TOLERANCES, 1.0), "n": n, "errors": errors, "answer_correctness": correctness,
                   "answer_cost_krw": cost}
         return {"run": {**conditions, "judge_model": judge_model}, "metrics": scores}
-    summaries = {"base": summary(0.90), "noise": summary(0.84), "worse": summary(0.82), "partial": summary(0.90, n=3),
+    summaries = {"base": summary(0.90), "noise": summary(0.84), "worse": summary(0.83), "partial": summary(0.90, n=3),
                  "errors": summary(0.90, errors=1), "costly": summary(0.95, cost=130), "other_judge": summary(0.90, judge_model="luna")}
     monkeypatch.setattr(gate, "load_summary", summaries.get)
     results = {name: gate.main("base", name) for name in summaries}
@@ -596,9 +596,9 @@ def test_compare_counts_changed_questions(tmp_path, monkeypatch):
     monkeypatch.setattr(compare, "RUNS", tmp_path)
     for name, scores in (("a", [0, 0, 0, 1, 1, None]), ("b", [1, 1, 1, 0, 1, 1])):
         write_jsonl(tmp_path / name / "results.jsonl", [{"id": n, "correct": s} for n, s in enumerate(scores)])
-    assert compare.changed_questions("a", "b", "correct") == "새로 맞힌 문항 3, 새로 틀린 문항 1, 우연일 확률 0.625"
-    assert compare.chance(0, 0) == 1.0
-    assert round(compare.chance(10, 1), 3) == 0.012
+    assert compare.changed_questions("a", "b", "correct") == "새로 맞힌 문항 3, 새로 틀린 문항 1, p값 0.625"
+    assert compare.p_value(0, 0) == 1.0
+    assert round(compare.p_value(10, 1), 3) == 0.012
 
 
 def test_human_sample_keeps_all_failed_answers():

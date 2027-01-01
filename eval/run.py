@@ -28,8 +28,8 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()[:16]
 
 
-def judge_answer(item: dict, result: dict, articles: dict, repeats: int) -> dict:
-    """정답 여부는 repeats번 채점한 다수결로 정한다."""
+def judge_answer(item: dict, result: dict, articles: dict, repeats: int = 1) -> dict:
+    """정답 여부는 repeats번 채점한 다수결로 정한다. 평가는 한 번, Judge 시험(judge_test)은 여러 번 채점한다."""
     reference = "\n\n".join(f"[{label(articles[i])}]\n" + "\n".join(articles[i]["paragraphs"])
                             for i in item["gold_articles"])
     votes = [judge.correctness(item["question"], result["answer"], item["must_include"], reference)
@@ -45,7 +45,7 @@ def judge_answer(item: dict, result: dict, articles: dict, repeats: int) -> dict
     return scores
 
 
-def evaluate_item(rag: RAG, item: dict, top_k: int, repeats: int, articles: dict) -> dict:
+def evaluate_item(rag: RAG, item: dict, top_k: int, articles: dict) -> dict:
     result = rag.answer(item["question"], top_k=top_k)
     row = {
         **{k: item[k] for k in ("id", "type", "answerable", "question", "must_include")},
@@ -61,7 +61,7 @@ def evaluate_item(rag: RAG, item: dict, top_k: int, repeats: int, articles: dict
     if item["answerable"]:
         row |= metrics.retrieval(item, [r["article_ids"] for r in result["retrieved"]])
         row["citation_precision"] = metrics.citation_precision(item, result["citations"])
-        row |= judge_answer(item, result, articles, repeats) if answered else {"correct": 0.0}
+        row |= judge_answer(item, result, articles) if answered else {"correct": 0.0}
     else:
         row["correct"] = float(not answered)
     if row["forbidden"]:
@@ -84,7 +84,7 @@ def report(summary: dict, rows: list[dict]) -> str:
         f"# {info['name']}", "",
         f"- 실행: {info['timestamp']}",
         f"- 설정: `{json.dumps(info['config'], ensure_ascii=False)}`",
-        f"- Judge: {info['judge_model']} ({info['judge_version']}), {info['judge_repeats']}회 채점",
+        f"- Judge: {info['judge_model']} ({info['judge_version']})",
         f"- 문항: {info['data_file']} {scores['n']}개 채점", "",
         "| 지표 | 값 | 설명 |", "|---|---|---|",
         *(f"| {name} | {scores[name]} | {doc} |" for name, doc in metrics.METRIC_DOC.items()), "",
@@ -132,7 +132,6 @@ def main():
     parser.add_argument("--rerank", type=int, default=config.RERANK_CANDIDATES, help="순위를 다시 매길 후보 수")
     parser.add_argument("--top-k", type=int, default=config.TOP_K)
     parser.add_argument("--min-score", type=float, default=config.MIN_SCORE)
-    parser.add_argument("--judge-repeats", type=int, default=1)
     parser.add_argument("--limit", type=int, help="앞에서 n개만")
     parser.add_argument("--workers", type=int, default=4)
     args = parser.parse_args()
@@ -143,14 +142,14 @@ def main():
     info = {
         "name": args.name, "config": rag.describe(args.top_k),
         "judge_model": config.JUDGE_MODEL, "judge_version": judge.JUDGE_VERSION,
-        "judge_reasoning_effort": config.JUDGE_REASONING_EFFORT, "judge_repeats": args.judge_repeats,
+        "judge_reasoning_effort": config.JUDGE_REASONING_EFFORT,
         "data_file": args.data.name, "data_sha256": sha256(args.data), "corpus_sha256": sha256(config.ARTICLES),
     }
     folder = RUNS / args.name
     done = start_or_resume(folder, info)
 
     def evaluate_and_save(item: dict) -> dict:
-        row = try_evaluate(rag, item, args.top_k, args.judge_repeats, articles)
+        row = try_evaluate(rag, item, args.top_k, articles)
         append_jsonl(folder / "results.jsonl", [row])   # 도중에 멈춰도 채점한 문항은 남는다
         return row
 

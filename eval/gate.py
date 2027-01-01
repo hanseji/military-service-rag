@@ -7,15 +7,14 @@ import sys
 from eval.metrics import LOWER_IS_BETTER
 from eval.runs import load_summary, why_not_comparable
 
-# 같은 설정도 질문을 바꾸는 표현, 답, Judge 판정이 매번 조금씩 달라서 폭을 둔다. 0.07은 dev에서 7문항, edge에서 1문항이다.
+# 같은 설정도 질문을 바꾸는 표현, 답, Judge 판정이 매번 조금씩 달라서 폭을 둔다. 0.067은 dev에서 6문항, edge에서 1문항이다.
 TOLERANCES = {
     "retrieval_hit": 0.05,
     "citation_precision": 0.05,
-    "answer_correctness": 0.07,
-    "correctness_when_hit": 0.07,
+    "answer_correctness": 0.067,
     "groundedness": 0.05,
     "correct_refusal_rate": 0,    # 답이 없는 질문에 하나라도 더 답하면 막는다
-    "false_refusal_rate": 0.07,
+    "false_refusal_rate": 0.067,
     "forbidden_output": 0,
     "invalid_output": 0,
     "judge_errors": 0,

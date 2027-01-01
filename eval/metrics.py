@@ -14,7 +14,6 @@ METRIC_DOC = {
     "groundedness": "답의 주장 중 인용한 근거로 뒷받침되는 비율 (Judge)",
     "correct_refusal_rate": "답이 없는 질문을 거절한 비율",
     "false_refusal_rate": "답이 있는 질문을 거절한 비율",
-    "judge_agreement": "같은 답을 여러 번 채점했을 때 판정이 모두 같은 비율",
     "p50_latency_s": "답변 생성 시간의 중앙값 (초)",
     "p95_latency_s": "답변 생성 시간의 95 백분위 (초)",
     "answer_cost_krw": "답변 생성 비용 (원). Judge 비용은 뺀다",
@@ -75,7 +74,6 @@ def summarize(rows: list[dict]) -> dict:
         "groundedness": _mean(answerable, "groundedness"),
         "correct_refusal_rate": round(correct_refusals / len(unanswerable), 3) if unanswerable else None,
         "false_refusal_rate": round(false_refusals / len(answerable), 3) if answerable else None,
-        "judge_agreement": _mean(answerable, "judge_agreement"),
         # 검색 시간은 질문 임베딩이 캐시되면 짧아져 run끼리 비교할 수 없다. 그래서 생성 시간만 잰다.
         "p50_latency_s": _percentile(scored, "llm_latency_s", 50),
         "p95_latency_s": _percentile(scored, "llm_latency_s", 95),
