@@ -32,7 +32,7 @@ def changed_questions(first: str, last: str, field: str) -> str:
     pairs = [(before[i], after[i]) for i in before if before[i] is not None and after[i] is not None]
     gained = sum(a > b for b, a in pairs)
     lost = sum(a < b for b, a in pairs)
-    return f"새로 맞힌 문항 {gained}, 새로 틀린 문항 {lost}, 우연일 확률 {chance(gained, lost):.2f}"
+    return f"새로 맞힌 문항 {gained}, 새로 틀린 문항 {lost}, 우연일 확률 {chance(gained, lost):.3f}"
 
 
 def main(names: list[str]):
