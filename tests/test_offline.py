@@ -165,13 +165,15 @@ def test_answer_without_citation_is_withheld(service, monkeypatch):
     assert out["answer"] == rag.WITHHELD_ANSWER and out["rejected_answer"] == "2년"
 
 
-@pytest.mark.parametrize("answer, citations, expected", [
-    ("2년 10개월 [1]", [1, 99], [1]),         # 건넨 적 없는 근거 번호는 버린다
-    ("2년 10개월입니다 [1, 3].", [], [1, 3]),
+@pytest.mark.parametrize("answer, citations, shown, cited", [
+    ("가[1, 3]. 나 [2].", [], "가[1, 3]. 나 [2].", [1, 2, 3]),
+    ("가 [1].", [2], "가 [1].", [1, 2]),
+    ("가 [1, 9]. 나 [9].", [1, 99], "가 [1]. 나.", [1]),   # 건넨 적 없는 근거 번호는 지운다
 ])
-def test_citations_are_read_from_text_and_field(service, monkeypatch, answer, citations, expected):
+def test_citations(service, monkeypatch, answer, citations, shown, cited):
     monkeypatch.setattr(rag, "chat", fake_chat({"status": "answered", "answer": answer, "citations": citations}))
-    assert [c["n"] for c in service.answer(QUESTION, top_k=3)["citations"]] == expected
+    out = service.answer(QUESTION, top_k=3)
+    assert out["answer"] == shown and [c["n"] for c in out["citations"]] == cited
 
 
 def test_low_score_skips_llm(index_dir, monkeypatch):

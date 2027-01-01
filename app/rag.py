@@ -23,7 +23,7 @@ PROMPT_VERSION = "v1"
 MAX_ATTEMPTS = 2  # 형식 오류 시 한 번 재시도
 # 스트림을 읽는 도중 끊기면 openai 패키지가 감싸지 않은 httpx 오류가 그대로 올라온다.
 API_ERRORS = (openai.APIError, httpx.HTTPError)
-CITATION_RE = re.compile(r"\[(\d+(?:\s*,\s*\d+)*)\]")  # [1], [1, 2]
+CITATION_RE = re.compile(r"\s*\[(\d+(?:\s*,\s*\d+)*)\]")  # [1], [1, 2]
 
 RULES = """당신은 대한민국 병역 법령(병역법, 시행령, 시행규칙)에 대해 답하는 도우미입니다.
 규칙:
@@ -60,6 +60,20 @@ def _parse(raw: str | None) -> LLMAnswer | None:
         return LLMAnswer.model_validate_json(raw or "")
     except ValidationError:
         return None
+
+
+def _split_citations(text: str, evidence_count: int) -> tuple[str, set[int]]:
+    """본문에서 건넨 적 없는 근거 번호를 지운다. (고친 본문, 남은 번호)를 돌려준다."""
+    cited = set()
+
+    def keep_valid(match: re.Match) -> str:
+        numbers = [int(n) for n in match[1].split(",")]
+        valid = [n for n in numbers if 1 <= n <= evidence_count]
+        cited.update(valid)
+        if valid == numbers:
+            return match[0]
+        return f" [{', '.join(map(str, valid))}]" if valid else ""
+    return CITATION_RE.sub(keep_valid, text), cited
 
 
 class RAG:
@@ -120,9 +134,9 @@ class RAG:
         if out.status == "insufficient":
             result.update(answer=out.answer, reason=None)
             return
-        in_text = [int(n) for group in CITATION_RE.findall(out.answer) for n in group.split(",")]
-        if citations := self._citations([*in_text, *out.citations], hits):
-            result.update(status="answered", answer=out.answer, citations=citations, reason=None)
+        answer, cited = _split_citations(out.answer, len(hits))
+        if citations := self._citations(cited | set(out.citations), hits):
+            result.update(status="answered", answer=answer, citations=citations, reason=None)
         else:
             result.update(answer=WITHHELD_ANSWER, rejected_answer=out.answer, reason="no_valid_citation")
 
