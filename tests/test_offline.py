@@ -240,6 +240,11 @@ def test_embedding_outage_falls_back_to_keyword_search(service, monkeypatch):
     assert "act-39" in {i for r in out["retrieved"] for i in r["article_ids"]}
 
 
+@pytest.mark.parametrize("reasoning_effort, sent", [("none", True), ("low", False)])
+def test_temperature_is_sent_only_without_reasoning(reasoning_effort, sent):
+    assert ("temperature" in llm._request([], reasoning_effort, None)) is sent
+
+
 def test_model_outage_uses_fallback_model(monkeypatch):
     async def reply(**request):
         return NS(model=request["model"], usage=NS(prompt_tokens=10, completion_tokens=5),

@@ -61,7 +61,9 @@ def embed(texts: list[str]) -> np.ndarray:
 # ---- 답변과 Judge ----
 def _request(messages: list[dict], reasoning_effort: str, schema: dict | None) -> dict:
     """엘리스 API는 지원 목록에 없는 매개변수를 400으로 거절한다. seed도 목록에 없어서 보내지 않는다."""
-    request = {"messages": messages, "temperature": 0.0, "reasoning_effort": reasoning_effort}
+    request = {"messages": messages, "reasoning_effort": reasoning_effort}
+    if reasoning_effort == "none":   # 추론을 켜면 temperature를 받지 않는다
+        request["temperature"] = 0.0
     if schema:   # 출력 형식을 API가 강제한다
         request["response_format"] = {"type": "json_schema", "json_schema": {
             "name": schema["title"], "strict": True, "schema": schema}}
