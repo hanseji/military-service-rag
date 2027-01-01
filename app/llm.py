@@ -20,10 +20,10 @@ _cache_lock = threading.Lock()
 
 
 @cache
-def _client(cls, base_url: str, api_key: str, timeout: float, max_retries: int):
-    if not api_key:
-        raise RuntimeError("API 키가 없습니다. .env.example을 참고해 .env를 만드세요.")
-    return cls(base_url=base_url or None, api_key=api_key, timeout=timeout, max_retries=max_retries)
+def _client(cls, base_url: str, timeout: float, max_retries: int):
+    if not config.ELICE_API_KEY or not base_url:   # 주소가 비면 openai 패키지가 OpenAI로 키를 보낸다
+        raise RuntimeError("API 키나 모델 주소가 없습니다. .env.example을 참고해 .env를 만드세요.")
+    return cls(base_url=base_url, api_key=config.ELICE_API_KEY, timeout=timeout, max_retries=max_retries)
 
 
 # ---- 임베딩 ----
@@ -36,7 +36,7 @@ def embedding_cache() -> dict[str, np.ndarray]:
 
 def _embed_missing(texts: dict[str, str]):
     """캐시에 없는 글(키 -> 글)만 API로 임베딩해 캐시에 더한다."""
-    api = _client(OpenAI, config.EMBED_BASE_URL, config.EMBED_API_KEY, config.LLM_TIMEOUT, max_retries=1)
+    api = _client(OpenAI, config.EMBED_BASE_URL, config.LLM_TIMEOUT, max_retries=1)
     keys = list(texts)
     for start in range(0, len(keys), EMBED_BATCH):
         batch = keys[start:start + EMBED_BATCH]
@@ -81,12 +81,10 @@ def _record(purpose: str, model: str, usage, started: float) -> dict:
 def chat(messages: list[dict], schema: dict | None = None, judge: bool = False) -> tuple[str, dict]:
     """평가용 동기 호출. (응답, 사용량)을 돌려준다."""
     if judge:
-        base_url, api_key, model = config.JUDGE_BASE_URL, config.JUDGE_API_KEY, config.JUDGE_MODEL
-        reasoning_effort = config.JUDGE_REASONING_EFFORT
+        base_url, model, reasoning_effort = config.JUDGE_BASE_URL, config.JUDGE_MODEL, config.JUDGE_REASONING_EFFORT
     else:
-        base_url, api_key, model = config.LLM_BASE_URL, config.LLM_API_KEY, config.LLM_MODEL
-        reasoning_effort = config.REASONING_EFFORT
-    api = _client(OpenAI, base_url, api_key, EVAL_TIMEOUT, max_retries=3)
+        base_url, model, reasoning_effort = config.LLM_BASE_URL, config.LLM_MODEL, config.REASONING_EFFORT
+    api = _client(OpenAI, base_url, EVAL_TIMEOUT, max_retries=3)
     started = time.time()
     response = api.chat.completions.create(model=model, **_request(messages, reasoning_effort, schema))
     usage = _record("judge" if judge else "answer", response.model, response.usage, started)
@@ -96,13 +94,13 @@ def chat(messages: list[dict], schema: dict | None = None, judge: bool = False) 
 async def _create(messages: list[dict], schema: dict | None = None, **options):
     """서버용 비동기 호출. 답변 모델이 일시 장애면 예비 모델을 부른다. (응답, 예비 모델을 썼는지)를 돌려준다."""
     request = _request(messages, config.REASONING_EFFORT, schema) | options
-    api = _client(AsyncOpenAI, config.LLM_BASE_URL, config.LLM_API_KEY, config.LLM_TIMEOUT, max_retries=1)
+    api = _client(AsyncOpenAI, config.LLM_BASE_URL, config.LLM_TIMEOUT, max_retries=1)
     try:
         return await api.chat.completions.create(model=config.LLM_MODEL, **request), False
     except TRANSIENT_ERRORS:
         if not config.FALLBACK_MODEL:
             raise
-    api = _client(AsyncOpenAI, config.FALLBACK_BASE_URL, config.FALLBACK_API_KEY, config.LLM_TIMEOUT, max_retries=1)
+    api = _client(AsyncOpenAI, config.FALLBACK_BASE_URL, config.LLM_TIMEOUT, max_retries=1)
     return await api.chat.completions.create(model=config.FALLBACK_MODEL, **request), True
 
 

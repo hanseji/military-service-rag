@@ -438,6 +438,13 @@ def test_question_text_is_cleaned():
         main.QueryRequest(question="     ")
 
 
+@pytest.mark.parametrize("key, url", [("", "https://mlapi.run/x/v1"), ("key", "")])
+def test_missing_key_or_address_stops_before_calling(monkeypatch, key, url):
+    monkeypatch.setattr(config, "ELICE_API_KEY", key)
+    with pytest.raises(RuntimeError):
+        llm._client(openai.OpenAI, url, 1, 0)
+
+
 def test_cost_uses_price_of_each_model_and_adds_vat():
     assert usage.cost("gpt-6-luna", 1_000_000, 1_000_000) == pytest.approx((141 + 708) * 1.1)
     assert usage.cost("gpt-6.1-terra-2026-10-01", 1_000_000, 0) == pytest.approx(1417 * 1.1)

@@ -46,14 +46,12 @@ jobs:
       - run: pip install -r requirements.txt
       - name: 채점
         env:   # API 키는 모델을 부르는 이 단계에만 준다
+          ELICE_API_KEY: ${{ secrets.ELICE_API_KEY }}
           LLM_BASE_URL: ${{ secrets.LLM_BASE_URL }}
-          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
           LLM_MODEL: ${{ vars.LLM_MODEL }}
           EMBED_BASE_URL: ${{ secrets.EMBED_BASE_URL }}
-          EMBED_API_KEY: ${{ secrets.EMBED_API_KEY }}
           EMBED_MODEL: ${{ vars.EMBED_MODEL }}
           JUDGE_BASE_URL: ${{ secrets.JUDGE_BASE_URL }}
-          JUDGE_API_KEY: ${{ secrets.JUDGE_API_KEY }}
           JUDGE_MODEL: ${{ vars.JUDGE_MODEL }}
         run: |
           python -m app.ingest --strategy article

@@ -21,22 +21,20 @@ def _choice(name: str, *allowed: str) -> str:
     return value
 
 
-# 엘리스 ML API는 모델마다 주소가 다르다.
+# 엘리스 ML API는 키 하나로 모든 모델을 부르고, 주소는 모델마다 다르다.
+ELICE_API_KEY = _env("ELICE_API_KEY")
+
 LLM_BASE_URL = _env("LLM_BASE_URL")
-LLM_API_KEY = _env("LLM_API_KEY")
 LLM_MODEL = _env("LLM_MODEL")
 
-EMBED_BASE_URL = _env("EMBED_BASE_URL", LLM_BASE_URL)
-EMBED_API_KEY = _env("EMBED_API_KEY", LLM_API_KEY)
+EMBED_BASE_URL = _env("EMBED_BASE_URL")
 EMBED_MODEL = _env("EMBED_MODEL")
 
-JUDGE_BASE_URL = _env("JUDGE_BASE_URL", LLM_BASE_URL)
-JUDGE_API_KEY = _env("JUDGE_API_KEY", LLM_API_KEY)
-JUDGE_MODEL = _env("JUDGE_MODEL", LLM_MODEL)
+JUDGE_BASE_URL = _env("JUDGE_BASE_URL")
+JUDGE_MODEL = _env("JUDGE_MODEL")
 
 # 답변 모델이 장애일 때 서버가 대신 부르는 모델. 비우면 쓰지 않는다.
-FALLBACK_BASE_URL = _env("FALLBACK_BASE_URL", LLM_BASE_URL)
-FALLBACK_API_KEY = _env("FALLBACK_API_KEY", LLM_API_KEY)
+FALLBACK_BASE_URL = _env("FALLBACK_BASE_URL")
 FALLBACK_MODEL = _env("FALLBACK_MODEL")
 
 LLM_TIMEOUT = float(_env("LLM_TIMEOUT", "10"))      # 초. 서버의 답변과 임베딩에 쓴다. 보통 한 번에 2초 안에 끝난다.
