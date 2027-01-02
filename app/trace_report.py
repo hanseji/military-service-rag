@@ -39,6 +39,7 @@ def summarize(rows: list[dict]) -> dict:
         "fallback_rate": sum(bool(r["fallbacks"]) for r in rows) / n,
         "p95_latency_s": float(np.percentile([r["latency_s"] for r in rows], 95)),
         "mean_best_score": float(np.mean(best_scores)) if best_scores else None,
+        # 요청마다 마지막에 부른 모델의 단가로 어림한다. 정확한 비용은 호출마다 세는 app.usage로 본다.
         "cost_krw": total_cost(rows),
     }
     summary["alerts"] = [name for name, limit in ALERTS.items() if summary[name] > limit]
