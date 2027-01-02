@@ -241,7 +241,7 @@ class RAG:
         """답하기까지 부른 LLM의 사용량을 모두 합쳐 넣는다."""
         result["usage"] = {"latency_s": round(time.time() - started, 2)}
         if usages:
-            totals = {k: sum(u[k] for u in usages) for k in ("llm_latency_s", "input_tokens", "output_tokens")}
+            totals = {k: round(sum(u[k] for u in usages), 2) for k in ("llm_latency_s", "input_tokens", "output_tokens")}
             result["usage"] |= {"model": usages[-1]["model"], "llm_calls": len(usages), **totals}
         if any(u.get("fallback") for u in usages):
             result["fallbacks"].append("fallback_model")

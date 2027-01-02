@@ -2,7 +2,7 @@
 
 - 실행: 2027-01-01T08:41:50+00:00
 - 설정: `{"strategy": "fixed", "search_mode": "dense", "top_k": 5, "min_score": 0.0, "llm_model": "gpt-6-luna", "embed_model": "text-embedding-3-large", "prompt_version": "v1", "reasoning_effort": "none"}`
-- Judge: gpt-6.1-terra (정답 v2, 근거 v2)
+- Judge: gpt-6.1-terra (정답 v2, 근거 v3)
 - 문항: unanswerable.jsonl 20개 채점
 
 | 지표 | 값 | 설명 |

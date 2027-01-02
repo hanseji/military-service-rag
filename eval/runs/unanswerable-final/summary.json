@@ -17,14 +17,15 @@
     "judge_model": "gpt-6.1-terra",
     "judge_reasoning_effort": "low",
     "correctness_version": "v2",
-    "groundedness_version": "v2",
+    "groundedness_version": "v3",
     "data_file": "unanswerable.jsonl",
     "data_sha256": "72c6af8d455d9dc8",
     "corpus_sha256": "7174689c32239794",
     "timestamp": "2027-01-01T09:38:57+00:00",
     "served_models": [
       "gpt-6-luna"
-    ]
+    ],
+    "rejudged_at": "2027-01-02T16:28:30+00:00"
   },
   "metrics": {
     "n": 20,

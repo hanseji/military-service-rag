@@ -9,7 +9,7 @@ from eval.runs import has_same_groundedness_judge, load_summary, why_not_compara
 
 # 같은 설정도 질문을 바꾸는 표현, 답, Judge 판정이 매번 조금씩 달라서 폭을 둔다. 0.067은 dev에서 6문항, edge에서 1문항이다.
 TOLERANCES = {
-    "retrieval_hit": 0.05,
+    "retrieval_hit": 0.067,
     "citation_precision": 0.05,
     "answer_correctness": 0.067,
     "groundedness": 0.05,

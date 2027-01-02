@@ -318,6 +318,7 @@ def test_server_gives_same_result_as_eval(service, monkeypatch):
     for out in (evaluated, served):
         out["usage"].pop("latency_s")
     assert served == evaluated and served["usage"]["llm_calls"] == 3
+    assert served["usage"]["llm_latency_s"] == 0.3   # 0.1을 세 번 더하면 0.30000000000000004가 된다
 
 
 def test_stream_reads_citations_from_text(service, monkeypatch):
@@ -713,6 +714,16 @@ def test_gate_tolerates_judge_noise_but_blocks_regression(monkeypatch):
     monkeypatch.setattr(gate, "load_summary", summaries.get)
     results = {name: gate.main("base", name) for name in summaries}
     assert results == {"base": 0, "noise": 0, "worse": 1, "partial": 1, "errors": 1, "costly": 1, "other_judge": 1, "other_prompt": 1}
+
+
+@pytest.mark.parametrize("name", ["dev-final", "unanswerable-final", "edge-final"])
+def test_ci_baseline_matches_current_conditions(name):
+    """CI의 기준 run이 예전 채점 기준이나 문항으로 만든 것이면 점수와 상관없이 모든 PR이 막힌다."""
+    info = runs.load_summary(name)["run"]
+    assert info["correctness_version"] == judge.CORRECTNESS_VERSION
+    assert info["groundedness_version"] == judge.GROUNDEDNESS_VERSION
+    assert info["data_sha256"] == run.sha256(runs.EVAL_DIR / info["data_file"])
+    assert info["corpus_sha256"] == run.sha256(config.ARTICLES)
 
 
 def test_compare_marks_direction():
